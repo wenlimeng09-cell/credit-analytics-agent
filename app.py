@@ -69,13 +69,13 @@ ARGUMENT_LABELS = {
     "channel": "获客渠道",
 }
 CASE_CARDS = {
-    "reloan_drop": ("filter_alt", "从申请到放款，定位 11 月复借率下降的环节与客群。"),
-    "bad_debt_bridge": ("waterfall_chart", "拆解 10 月放款增长、预估终损与净利润之间的关系。"),
-    "maturity_mtd_trap": ("calendar_month", "核对 11 月首逾观察期，按日均口径比较 12 月放款。"),
-    "delay_zero_denom": ("sync_problem", "检查合作方回传进度与零订单产品的风险指标。"),
+    "reloan_drop": ("filter_alt", "拆解 11 月复借漏斗，区分客群结构变化与组内转化下滑的影响。"),
+    "bad_debt_bridge": ("waterfall_chart", "用利润桥瀑布图拆解 10 月利润变化，定位预估坏账额增量最大的客群。"),
+    "maturity_mtd_trap": ("calendar_month", "核对 11 月首逾观察期，按日均放款额比较 12 月与上月进度。"),
+    "delay_zero_denom": ("sync_problem", "检查渠道回传延迟，核验零分母产品的首逾率是否标为 N/A。"),
 }
 PAGE_STYLE = """<style>
-.stMainBlockContainer {max-width:1440px; padding:clamp(3rem,5vh,4rem) clamp(1rem,3.6vw,4rem) 3rem}
+.stMainBlockContainer {max-width:1120px; padding:clamp(3rem,5vh,4rem) clamp(1rem,3.6vw,4rem) 3rem}
 .stApp {font-variant-numeric:tabular-nums}
 [data-testid="stHeadingWithActionElements"] h3 {font-size:1.18rem; letter-spacing:.01em}
 .nc-hero {position:relative; isolation:isolate; overflow:hidden; border-radius:16px;
@@ -116,24 +116,34 @@ PAGE_STYLE = """<style>
 [data-testid="stTabs"] [role="tab"][aria-selected="true"] p {font-weight:680}
 [data-testid="stTabs"] [role="tab"]:focus-visible {outline:2px solid #1E3A8A; outline-offset:-2px}
 [data-testid="stTabPanel"] {padding-top:1.15rem}
-.st-key-case_grid [data-testid="stButton"] button {position:relative; width:100%; min-height:6.6rem;
-  justify-content:flex-start; text-align:left; padding:1.05rem 2rem 1.05rem 1.05rem;
+.st-key-case_grid [data-testid="stHorizontalBlock"] {display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+.st-key-case_grid [data-testid="stColumn"] {width:100%; min-width:0}
+.st-key-case_grid [data-testid="stButton"] button,
+.st-key-case_grid [data-testid="stBaseButton-secondary"] {position:relative; width:100%; min-height:6.6rem;
+  justify-content:flex-start; text-align:left; padding:1.15rem 2.75rem 1.15rem 1.4rem !important; gap:.95rem;
   border:1px solid #E2E8F0; border-radius:12px; background:#FFF; color:#475569;
   transition:box-shadow .16s,border-color .16s,transform .16s}
 .st-key-case_grid button:hover,.st-key-case_grid button:focus-visible {border-color:#1E3A8A;
   box-shadow:0 6px 16px rgba(30,58,138,.08); transform:translateY(-1px)}
 .st-key-case_grid button:focus-visible {outline:2px solid #1E3A8A; outline-offset:2px}
-.st-key-case_grid button::after {content:""; position:absolute; right:1rem; top:50%; width:.45rem;
-  height:.45rem; border-top:1.5px solid #64748B; border-right:1.5px solid #64748B; transform:translateY(-50%) rotate(45deg)}
-.st-key-case_grid button > div,.st-key-case_grid button > div > div {justify-content:flex-start; gap:.85rem}
+.st-key-case_grid button::after {content:""; position:absolute; right:1.35rem; top:50%; width:.45rem;
+  height:.45rem; border:solid #94A3B8; border-width:1.5px 1.5px 0 0; transform:translateY(-50%) rotate(45deg)}
+.st-key-case_grid button:hover::after {border-color:#1E3A8A}
+.st-key-case_grid button > div,.st-key-case_grid button > div > span[data-has-shortcut] {justify-content:flex-start; gap:.95rem}
+.st-key-case_grid button span:has(> [data-testid="stIconMaterial"]) {flex:none; width:2.5rem; height:2.5rem}
 .st-key-case_grid button [data-testid="stIconMaterial"] {box-sizing:border-box; flex:none;
   display:inline-flex; justify-content:center; align-items:center; width:2.5rem; height:2.5rem;
-  margin:0 .65rem 0 0; color:#1E3A8A; background:#EEF2FF; border-radius:11px; font-size:1.45rem}
+  margin:0; color:#1E3A8A; background:#EEF2FF; border-radius:11px; font-size:1.45rem}
 .st-key-bad_debt_bridge button [data-testid="stIconMaterial"],
 .st-key-delay_zero_denom button [data-testid="stIconMaterial"] {color:#0F766E; background:#E7F6F2}
 .st-key-case_grid button [data-testid="stMarkdownContainer"] {text-align:left; white-space:normal}
 .st-key-case_grid button p {font-size:.86rem; color:#475569; line-height:1.55; text-align:left}
 .st-key-case_grid button strong {display:block; font-size:1.04rem; font-weight:670; color:#0F172A; margin-bottom:.25rem}
+[data-testid="stChatInput"] {margin-top:1.1rem}
+[data-testid="stChatInput"] > div {border:1.5px solid #CBD5E1; border-radius:14px;
+  box-shadow:0 4px 14px rgba(15,23,42,.06)}
+[data-testid="stChatInput"] > div:focus-within {border-color:#1E3A8A; outline:2px solid #1E3A8A; outline-offset:2px}
 [data-testid="stChatMessage"] {background:#FFF; padding:clamp(.85rem,2vw,1.5rem); border:1px solid #E2E8F0;
   border-radius:14px; box-shadow:0 2px 6px rgba(15,23,42,.035); min-width:0}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {background:#F0F4FE; box-shadow:none}
@@ -162,8 +172,6 @@ PAGE_STYLE = """<style>
 .benchmark-kpi-value {color:#1E3A8A; font-size:clamp(1.4rem,2.1vw,2.1rem); font-weight:700; letter-spacing:-.035em}
 .benchmark-kpi-delta {font-size:.75rem; padding:.22rem .58rem; background:#E6F5F1; color:#0F766E}
 .st-key-benchmark_plots,.st-key-coverage_plot {max-width:100%; overflow-x:auto}
-.st-key-benchmark_plots [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]),
-.st-key-coverage_plot [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]) {min-width:720px}
 .st-key-health_kpis [data-testid="stHorizontalBlock"] {display:grid; gap:.7rem;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
 .st-key-health_kpis [data-testid="stColumn"] {min-width:0; width:100%}
@@ -171,6 +179,8 @@ PAGE_STYLE = """<style>
   .benchmark-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:650px) {
+  .st-key-benchmark_plots [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]),
+  .st-key-coverage_plot [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]) {min-width:540px}
   .stMainBlockContainer {padding:4.25rem .9rem 3rem}
   .nc-hero {padding:1.15rem}
   .nc-hero p {font-size:.85rem}
