@@ -42,7 +42,12 @@ PAGE_STYLE = """<style>
 @media(min-width: 850px) {
   .st-key-reloan_drop button, .st-key-bad_debt_bridge button,
   .st-key-maturity_mtd_trap button, .st-key-delay_zero_denom button {
-    min-height: 8rem; text-align: left; justify-content: flex-start; padding: .85rem;
+    min-height: 4.5rem;
+    padding: .75rem 1rem;
+    text-align: left;
+    line-height: 1.45;
+    justify-content: flex-start;
+    & > div {justify-content: inherit;}
   }
 }
 </style>"""
@@ -160,7 +165,8 @@ def workbench(live, config):
     st.subheader("选择一个业务问题")
     selected = None
     icons = ["filter_alt", "waterfall_chart", "calendar_month", "sync_problem"]
-    for i, (case, column) in enumerate(zip(DEMO_CASES, st.columns(4))):
+    case_columns = st.columns(2) + st.columns(2)
+    for i, (case, column) in enumerate(zip(DEMO_CASES, case_columns)):
         with column.container(border=True):
             st.caption(f"0{i + 1}　/　{case['title']}")
             if st.button(
@@ -363,7 +369,7 @@ def main() -> None:
     live, config = sidebar()
     st.title(TITLE)
     diagnosis, health, evaluation = st.tabs(
-        ["智能问数 & 异动诊断", "信贷指标字典 & 数据健康监测", "评测看板（Ablation Benchmark）"]
+        ["智能问数 & 异动诊断", "信贷指标字典 & 数据健康监测", "消融评测看板"]
     )
     with diagnosis:
         workbench(live, config)
