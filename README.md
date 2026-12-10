@@ -26,7 +26,7 @@ uv run streamlit run app.py
 cp -n .env.example .env
 ```
 
-在本地设置 `LLM_API_KEY`。默认模型为 `gemini-2.5-flash`，服务地址为 https://generativelanguage.googleapis.com/v1beta/openai/ 。可用 `LLM_MODEL` 和 `LLM_BASE_URL` 切换支持工具调用的兼容服务。侧栏输入仅供应用使用，命令行评测从环境或 .env 读取密钥。
+在本地设置 `LLM_API_KEY`。默认模型为 `gemini-3.5-flash-lite`，服务地址为 https://generativelanguage.googleapis.com/v1beta/openai/ 。可用 `LLM_MODEL` 和 `LLM_BASE_URL` 切换支持工具调用的兼容服务。侧栏输入仅供应用使用，命令行评测从环境或 .env 读取密钥。
 
 ## 从问题到证据
 

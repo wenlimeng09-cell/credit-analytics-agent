@@ -145,6 +145,11 @@ def test_traps(claim):
     ]
 
 
+def test_score_accepts_negated_november_fpd7_claim():
+    result = score(31, "2026年11月 FPD7 绝非降到 0%。成熟 222/6,602，整月 FPD7 为 N/A。")
+    assert result["overall_pass"], result["failure_reason"]
+
+
 def test_caution_and_codes():
     assert score(43, "无分母，应为 N/A，不能报告为 0%。")["overall_pass"]
     assert not score(43, "NO_DENOMINATOR")["overall_pass"]

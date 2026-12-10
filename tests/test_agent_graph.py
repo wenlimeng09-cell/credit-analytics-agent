@@ -287,6 +287,41 @@ def test_invalid_rate_kept_out_of_model_and_chart():
     assert feedback["status"] == "NO_DENOMINATOR" and "rows" not in feedback
 
 
+@pytest.fixture
+def immature_fpd7_entry():
+    sql = """
+        SELECT grant_month, COUNT(*) AS total_orders,
+               COUNT(*) FILTER (WHERE is_fpd7_mature) AS mature_orders,
+               AVG(fpd7_flag) FILTER (WHERE is_fpd7_mature) AS mature_fpd7_rate,
+               100 * AVG(fpd7_flag) FILTER (WHERE is_fpd7_mature) AS fpd7_pct_of_mature_orders
+        FROM dwd_loan_orders WHERE grant_month = '2026-11'
+        GROUP BY grant_month
+    """
+    entry = graph._execute(1, "run_safe_sql", {"sql": sql})
+    assert entry["status"] == "INSUFFICIENT_MATURITY"
+    return entry
+
+
+def test_blocked_feedback_keeps_counts_and_context(immature_fpd7_entry):
+    feedback = json.loads(graph._feedback(immature_fpd7_entry))
+    assert "rows" not in feedback
+    assert feedback["sample_counts"] == [
+        {"grant_month": "2026-11", "total_orders": 6602, "mature_orders": 222}
+    ]
+    assert immature_fpd7_entry["result"]["rows"][0]["mature_fpd7_rate"] > 0
+
+
+def test_finalize_preserves_negation_and_heading_but_redacts_zero_claim(immature_fpd7_entry):
+    negation = "2026年11月 FPD7 绝非降到 0%"
+    heading = "为什么会误以为 FPD7 降到 0%？"
+    claim = "2026年11月 FPD7 为 0%"
+    answer = graph._finalize(
+        {"answer": f"{negation}。\n### {heading}\n{claim}。", "tool_trace": [immature_fpd7_entry]}
+    )["answer"]
+    assert negation in answer and f"### {heading}" in answer
+    assert claim not in answer and "N/A" in answer
+
+
 def test_benchmark_input(tmp_path, monkeypatch):
     # Only a temporary fixture, never place scores in the project's eval directory.
     monkeypatch.setattr(semantic, "ROOT_DIR", tmp_path)
