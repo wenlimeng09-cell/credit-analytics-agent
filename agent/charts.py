@@ -261,6 +261,42 @@ def build_profit_bridge_waterfall(bridge_result: dict) -> go.Figure:
     return fig
 
 
+def build_bad_debt_sandbox_chart(sandbox_data: dict) -> go.Figure:
+    """Compare simulated and baseline losses for the same mature orders."""
+    fig = _figure("分产品预估坏账额对比", sandbox_data)
+    if sandbox_data.get("status") != "OK":
+        return fig
+    rows = sandbox_data["product_comparison"]
+    products = [row["product_label"] for row in rows]
+    for key, label in (
+        ("base_bad_debt_usd", "基准预估坏账额"),
+        ("sim_bad_debt_usd", "当前情景预估坏账额"),
+    ):
+        fig.add_bar(
+            name=label,
+            orientation="h",
+            y=products,
+            x=[row[key] for row in rows],
+            hovertemplate="%{y}<br>%{fullData.name}　%{x:,.2f} 美元<extra></extra>",
+        )
+    fig.update_layout(
+        height=240 + 48 * len(products),
+        barmode="group",
+        bargap=0.32,
+        legend={"x": 0.5, "xanchor": "center"},
+        margin={"l": 12, "r": 20, "t": 100, "b": 42},
+    )
+    fig.update_xaxes(title_text="预估坏账额（美元）", tickformat=",.0f", nticks=4, rangemode="tozero")
+    fig.update_yaxes(
+        autorange="reversed",
+        showgrid=False,
+        tickmode="array",
+        tickvals=products,
+        ticktext=[product.split(" ", 1)[0] for product in products],
+    )
+    return fig
+
+
 def build_generic_sql_chart(
     sql_result: dict,
     x_col: str | None = None,

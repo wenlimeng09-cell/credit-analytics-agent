@@ -17,6 +17,7 @@ from agent.charts import (
     COLUMN_LABELS,
     PRODUCT_LABELS,
     STATUS_LABELS,
+    build_bad_debt_sandbox_chart,
     executive_figure,
 )
 from agent.graph import (
@@ -27,6 +28,13 @@ from agent.graph import (
     export_markdown_report,
     run_agent_live,
     run_demo_case,
+)
+from agent.workflows import (
+    export_bad_debt_excel,
+    export_periodic_report_excel,
+    generate_periodic_report,
+    run_bad_debt_sandbox,
+    scan_anomaly_radar,
 )
 from data import generate_data
 
@@ -109,9 +117,12 @@ PAGE_STYLE = """<style>
 [data-testid="stSidebar"] [role="radiogroup"] {gap:.7rem}
 [data-testid="stSidebar"] [role="radiogroup"] label {align-items:center}
 [data-testid="stSidebar"] [role="radiogroup"] p {font-size:.88rem; line-height:1.5}
-[data-testid="stTabs"] [role="tablist"] {gap:.3rem; width:100%; background:transparent; border-bottom:1px solid #E2E8F0}
-[data-testid="stTabs"] [role="tab"] {height:auto; min-height:2.85rem; padding:.55rem clamp(.55rem,1.6vw,1.4rem);
+[data-testid="stTabs"] [role="tablist"] {display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.3rem; width:100%; background:transparent; border-bottom:1px solid #E2E8F0}
+[data-testid="stTabs"] [role="tab"] {min-width:0; justify-content:center; height:auto; min-height:2.85rem;
+  padding:.55rem clamp(.1rem,.9vw,1rem);
   color:#475569; border-radius:.6rem .6rem 0 0}
+[data-testid="stTabs"] [role="tab"] p {white-space:normal; text-align:center; text-wrap:balance; line-height:1.45}
 [data-testid="stTabs"] [role="tab"][aria-selected="true"] {background:#EDF2FF; color:#1E3A8A}
 [data-testid="stTabs"] [role="tab"][aria-selected="true"] p {font-weight:680}
 [data-testid="stTabs"] [role="tab"]:focus-visible {outline:2px solid #1E3A8A; outline-offset:-2px}
@@ -161,6 +172,30 @@ PAGE_STYLE = """<style>
 .nc-badge {font-size:.78rem; padding:.22rem .64rem; background:#E6F5F1; color:#0F766E}
 .nc-badge.warn {background:#FEF3C7; color:#92400E}
 .nc-badge.stop,.benchmark-kpi-delta.down {background:#FFF1F2; color:#BE123C}
+.nc-alert-meta {display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .7rem;
+  color:#475569; font-size:.79rem; font-weight:600}
+.nc-alert-meta b {margin-left:auto; color:#0F172A; background:#F8FAFC; border:1px solid #E2E8F0;
+  border-radius:6px; padding:.2rem .58rem; font-size:.88rem}
+.nc-alert h4 {font-size:1.05rem; padding:0; margin:.65rem 0 .28rem; color:#0F172A}
+.nc-alert p,.nc-qa p {margin:0; color:#475569; font-size:.88rem; line-height:1.65}
+[class*="st-key-radar_card_"] {border:1px solid #E2E8F0; border-left:3px solid #10B981;
+  border-radius:12px; padding:1rem 1.15rem; background:#FFF}
+[class*="st-key-radar_card_high_"] {border-left-color:#E11D48}
+[class*="st-key-radar_card_medium_"] {border-left-color:#D97706}
+[class*="st-key-radar_card_"] [data-testid="stButton"] button {color:#1E3A8A; font-size:.85rem}
+.nc-qa-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.65rem}
+.nc-qa {border:1px solid #E2E8F0; border-radius:10px; padding:.8rem .9rem; background:#FFF}
+.nc-qa h4 {font-size:.9rem; color:#0F172A; margin:0 0 .4rem; padding:0}
+.nc-qa .nc-badge {margin-right:.5rem}
+.st-key-sandbox_kpis [data-testid="stHorizontalBlock"] {display:grid; gap:.65rem;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr))}
+.st-key-sandbox_kpis [data-testid="stColumn"] {min-width:0; width:100%}
+.st-key-sandbox_kpis div:has(> [data-testid="stMetricDeltaDescription"]) {
+  flex-direction:column; align-items:flex-start; gap:.3rem; overflow:visible}
+.st-key-sandbox_kpis [data-testid="stMetricDeltaDescription"] {width:100%}
+.st-key-sandbox_kpis [data-testid="stMetricDeltaDescription"] [data-testid="stMarkdownContainer"],
+.st-key-sandbox_kpis [data-testid="stMetricDeltaDescription"] p {
+  white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere}
 .nc-guard {padding:.7rem .9rem; border-left:3px solid #D9A244; background:#FFFBF0; border-radius:4px 9px 9px 4px}
 .nc-guard code,.nc-trace code {font-size:.76rem; color:#475569; overflow-wrap:anywhere; background:transparent}
 .nc-guard p {margin:.35rem 0 0; font-size:.88rem; color:#475569; line-height:1.55}
@@ -186,10 +221,9 @@ PAGE_STYLE = """<style>
   .nc-hero p {font-size:.85rem}
   .nc-pills {gap:.3rem}
   .nc-pills span {font-size:.7rem; padding:.22rem .48rem}
-  [data-testid="stTabs"] [role="tablist"] {display:grid; grid-template-columns:9fr 9fr 6fr; gap:0}
-  [data-testid="stTabs"] [role="tab"] {flex:1 1 0%; min-width:0; justify-content:center; padding:.5rem .1rem}
-  [data-testid="stTabs"] [role="tab"] p {white-space:normal; font-size:clamp(.73rem,3.25vw,.83rem);
-    text-align:center; text-wrap:balance; line-height:1.45}
+  [data-testid="stTabs"] [role="tablist"] {gap:0}
+  [data-testid="stTabs"] [role="tab"] {padding:.5rem .1rem}
+  [data-testid="stTabs"] [role="tab"] p {font-size:clamp(.73rem,3.25vw,.83rem)}
   .st-key-case_grid [data-testid="stButton"] button {min-height:5rem}
   .st-key-health_kpis [data-testid="stColumn"]:last-child {grid-column:1/-1}
 }
@@ -327,6 +361,8 @@ def sidebar():
         st.divider()
         if st.button("清空当前对话", icon=":material/delete_sweep:", width="stretch"):
             st.session_state.get("runs", {}).pop(live, None)
+            if not live:
+                st.session_state.pop("radar_diagnosis", None)
         st.caption("金额单位为美元。风险与转化指标按已满足观察期的样本计算。")
         return live, config
 
@@ -422,6 +458,20 @@ def _show_arguments(arguments):
         st.caption(f"{ARGUMENT_LABELS.get(key, key)}　{display}")
 
 
+def _render_run_charts(run, key_prefix):
+    for i, chart in enumerate(run["charts"]):
+        fig = go.Figure(chart["figure"])
+        fig.update_layout(height=420)
+        st.plotly_chart(
+            fig,
+            width="stretch",
+            key=f"chart_{key_prefix}_{i}",
+            theme=None,
+            config={"displayModeBar": False},
+            alt=fig.layout.title.text,
+        )
+
+
 def render_run(run, index):
     trace = run["tool_trace"]
     answer = _display_text(run["answer"])
@@ -451,17 +501,7 @@ def render_run(run, index):
                 f"{escape(label)}</span> <code>（{escape(code)}）</code>"
                 f"<p>{escape(translated['message'])}</p></div>"
             )
-        for i, chart in enumerate(run["charts"]):
-            fig = go.Figure(chart["figure"])
-            fig.update_layout(height=420)
-            st.plotly_chart(
-                fig,
-                width="stretch",
-                key=f"chart_{index}_{i}",
-                theme=None,
-                config={"displayModeBar": False},
-                alt=fig.layout.title.text,
-            )
+        _render_run_charts(run, index)
         if trace:
             with st.expander("排查步骤与工具调用", icon=":material/account_tree:"):
                 for step in trace:
@@ -574,6 +614,322 @@ def workbench(live, config):
     with conversation:
         for index, run in enumerate(runs):
             render_run(run, index)
+
+
+_EXCEL_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+_REPORT_PERIODS = {
+    "2026-12": "月中周报",
+    "2026-11": "月报",
+    "2026-10": "成熟月报",
+    "2026-09": "历史月报",
+}
+_PRODUCT_MATRIX_COLUMNS = (
+    ("product_label", "产品线", None),
+    ("tenor_months", "期数（月）", None),
+    ("orders", "放款订单数", None),
+    ("gmv_usd", "放款总额（美元）", None),
+    ("reloan_7d_rate", "7日复借率", None),
+    ("fpd7_rate", "成熟 FPD7", None),
+    ("est_loss_rate", "预估终损率", None),
+)
+_CHANNEL_COLUMNS = (
+    ("channel_label", "获客渠道", 116),
+    ("pipeline_status", "到数状态", 90),
+    ("orders", "放款订单", 82),
+    ("new_orders", "首贷单数", 82),
+    ("gmv_usd", "放款额(美元)", 132),
+    ("ad_spend_usd", "投放(美元)", 114),
+    ("cpa_usd", "获客单价", 93),
+    ("latest_data_date", "最新到数日", 115),
+)
+_SANDBOX_COLUMNS = (
+    ("product_line", "产品线", 94),
+    ("loan_type", "首复贷", 51),
+    ("tenor_months", "期数", 39),
+    ("orders", "订单", 40),
+    ("gmv_usd", "放款额", 81),
+    ("base_fpd7", "基准FPD7", 72),
+    ("sim_fpd7", "情景FPD7", 72),
+    ("sim_growth_multiplier", "成长倍数", 65),
+    ("sim_rollback_factor", "回退系数", 65),
+    ("sim_loss_rate", "预估终损", 65),
+    ("sim_bad_debt_usd", "预估坏账", 76),
+    ("sim_net_profit_usd", "预估净利", 80),
+    ("sim_ue_rate", "预估UE", 65),
+)
+
+
+def _workflow_table(rows, columns, *, show_all_rows=False, money_format="accounting"):
+    fields = [field for field, _, _ in columns]
+    frame = pd.DataFrame(rows, columns=fields)
+    if "product_line" in frame:
+        frame["product_line"] = frame["product_line"].replace(PRODUCT_LABELS)
+    if "loan_type" in frame:
+        frame["loan_type"] = frame["loan_type"].replace(
+            {"new": "首贷", "repeat": "续贷"}
+        )
+    formats = {}
+    for field, label, width in columns:
+        if field.endswith("_usd"):
+            formats[label] = st.column_config.NumberColumn(format=money_format, width=width)
+        elif field.endswith(("_rate", "_fpd7")):
+            formats[label] = st.column_config.NumberColumn(format="percent", width=width)
+        elif field in ("sim_growth_multiplier", "sim_rollback_factor"):
+            formats[label] = st.column_config.NumberColumn(format="%.4f", width=width)
+        elif field in ("product_line", "channel_label"):
+            labels = PRODUCT_LABELS if field == "product_line" else CHANNEL_LABELS
+            formats[label] = st.column_config.SelectboxColumn(
+                options=list(labels.values()),
+                format_func=lambda name: name.partition(" ")[0],
+                width=width,
+                disabled=True,
+            )
+        else:
+            formats[label] = st.column_config.Column(width=width)
+    frame.columns = [label for _, label, _ in columns]
+    st.dataframe(
+        frame,
+        hide_index=True,
+        height=(len(frame) + 1) * 35 + 12 if show_all_rows else "auto",
+        row_height=35,
+        width="stretch",
+        column_config=formats,
+        placeholder="-",
+    )
+
+
+def _diagnose_radar_alert(case_id):
+    # A callback publishes the run before either tab renders on this interaction.
+    runs = st.session_state.setdefault("runs", {}).setdefault(False, [])
+    runs.append(run_demo_case(case_id))
+    st.session_state["radar_diagnosis"] = {"case_id": case_id, "index": len(runs) - 1}
+
+
+def _anomaly_radar(db_path):
+    radar = scan_anomaly_radar(db_path=db_path)
+    diagnosis = st.session_state.get("radar_diagnosis")
+    severity_labels = {
+        "high": ("高风险", " stop"),
+        "medium": ("需关注", " warn"),
+        "ok": ("正常", ""),
+    }
+    st.caption(f"巡检截至 {radar['as_of_date']}")
+    for alert in radar["alerts"]:
+        severity = alert["severity"]
+        label, badge = severity_labels[severity]
+        highlight = alert["metric_highlight"]
+        detail = alert["detail"]
+        if alert["id"] == "maturity_mtd" and "MTD" in highlight:
+            highlight = highlight.replace("MTD", "已到数")
+            report = generate_periodic_report(radar["as_of_date"][:7], db_path=db_path)
+            daily_change = next(
+                row["current"] for row in report["executive_summary"]
+                if row["key"] == "daily_avg_gmv_mom"
+            )
+            if daily_change is not None:
+                detail = f"{highlight}。{detail}"
+                highlight = f"月中日均 {daily_change:+.2%}"
+        with st.container(key=f"radar_card_{severity}_{alert['id']}", gap="small"):
+            st.html(
+                '<article class="nc-alert"><div class="nc-alert-meta">'
+                f'<span class="nc-badge{badge}">{label}</span><span>{escape(alert["tag"])}</span>'
+                f"<b>{escape(highlight)}</b></div>"
+                f"<h4>{escape(alert['title'])}</h4><p>{escape(detail)}</p></article>"
+            )
+            case_id = alert["suggested_demo_case"]
+            if case_id:
+                st.button(
+                    f"{alert['cta_label']} →",
+                    key=f"radar_{case_id}",
+                    on_click=_diagnose_radar_alert,
+                    args=(case_id,),
+                )
+                if diagnosis and diagnosis["case_id"] == case_id:
+                    st.caption("[查看本次诊断摘要与图表 ↓](#radar-diagnosis)")
+    if diagnosis:
+        run = st.session_state["runs"][False][diagnosis["index"]]
+        st.subheader("Agent 诊断摘要", anchor="radar-diagnosis")
+        st.caption("完整诊断和查询证据已同步至「智能问数与异动诊断」的离线对话记录。")
+        if run["status"] == "OK":
+            summary = "\n\n".join(run["answer"].split("\n\n")[:2])
+            st.markdown(_display_text(summary))
+            _render_run_charts(run, "radar")
+        else:
+            st.warning(_display_text(run["answer"]))
+
+
+def _periodic_report(db_path):
+    month = st.selectbox(
+        "报表期间",
+        list(_REPORT_PERIODS),
+        format_func=lambda value: f"{value}（{_REPORT_PERIODS[value]}）",
+        key="report_month",
+    )
+    report = generate_periodic_report(month, db_path=db_path)
+    st.subheader("交付前质检")
+    checks = []
+    for check in report["qa_checks"]:
+        label, badge = {
+            "PASS": ("通过", ""),
+            "WARN": ("提示", " warn"),
+            "BLOCK": ("拦截", " stop"),
+        }[check["status"]]
+        check_name = check["check_name"].replace("（MTD）", "")
+        checks.append(
+            f'<article class="nc-qa"><h4><span class="nc-badge{badge}">{label}</span>'
+            f"{escape(check_name)}</h4><p>{escape(check['detail'])}</p></article>"
+        )
+    st.html('<div class="nc-qa-grid">' + "".join(checks) + "</div>")
+    st.subheader("整体达成汇总")
+    st.dataframe(
+        [
+            {
+                "指标": row["metric"],
+                f"本期（{month}）": row["current_display"],
+                f"上期（{report['previous_month']}）": row["previous_display"],
+            }
+            for row in report["executive_summary"]
+        ],
+        hide_index=True,
+        width="stretch",
+    )
+    st.subheader("产品线 KPI 矩阵")
+    _workflow_table(report["product_kpi_matrix"], _PRODUCT_MATRIX_COLUMNS, show_all_rows=True)
+    st.subheader("渠道获客与 CPA")
+    _workflow_table(report["channel_acquisition"], _CHANNEL_COLUMNS)
+    if any(check["status"] == "BLOCK" for check in report["qa_checks"]):
+        st.error("报表质检已拦截导出，请先核对上方标记的项目。")
+        return
+    excel, draft = st.columns(2)
+    excel.download_button(
+        "下载可编辑 Excel 报表 (.xlsx)",
+        export_periodic_report_excel(report),
+        file_name=f"NovaCredit-{month}-经营报表.xlsx",
+        mime=_EXCEL_MIME,
+        on_click="ignore",
+        width="stretch",
+        icon=":material/download:",
+    )
+    draft.download_button(
+        "下载周报汇报稿 (.md)",
+        report["markdown_summary"],
+        file_name=f"NovaCredit-{month}-汇报稿.md",
+        mime="text/markdown",
+        on_click="ignore",
+        width="stretch",
+        icon=":material/download:",
+    )
+    with st.expander("预览中文汇报稿", icon=":material/article:"):
+        st.markdown(report["markdown_summary"])
+
+
+def _bad_debt_sandbox(db_path):
+    with st.container(border=True):
+        periods, scenarios, products = st.columns(3)
+        month = periods.selectbox(
+            "成熟放款月", ["2026-10", "2026-09", "2026-08"], key="sandbox_month"
+        )
+        options = {
+            "conservative": "保守版",
+            "baseline": "基准版",
+            "optimistic": "乐观版",
+        }
+        scenario = scenarios.selectbox(
+            "参数情景", list(options), format_func=options.get, key="sandbox_scenario"
+        )
+        product = products.selectbox(
+            "产品线筛选",
+            ["", *PRODUCT_LABELS],
+            format_func=lambda value: PRODUCT_LABELS.get(value, "全部产品线"),
+            key="sandbox_product",
+        )
+        shock = st.slider(
+            "FPD7 压力变动（相对基准）",
+            -20,
+            30,
+            0,
+            format="%d%%",
+            key="sandbox_shock",
+            help="例如基准 FPD7 为 10%，相对上调 10% 后为 11%。",
+        )
+        include_acq = st.toggle("计入获客成本", value=True, key="sandbox_acq")
+    sandbox = run_bad_debt_sandbox(
+        month=month,
+        scenario=scenario,
+        fpd7_shock_pct=shock / 100,
+        include_acq_cost=include_acq,
+        product_line=product or None,
+        db_path=db_path,
+    )
+    if sandbox["status"] != "OK":
+        st.warning(
+            f"{STATUS_LABELS.get(sandbox['status'], '无法测算')}。{sandbox['error']}"
+        )
+        return
+    st.subheader(f"{sandbox['scenario_label']}测算结果")
+    st.caption("各项变动均与同月、同产品范围、同获客成本口径的未加压基准比较。")
+    cards = [
+        ("预估终损率", "est_loss_rate", "loss_rate_delta_pp", "inverse"),
+        ("预估坏账额（万美元）", "est_bad_debt_usd", "bad_debt_delta_usd", "inverse"),
+        ("预估净利润（万美元）", "net_profit_usd", "net_profit_delta_usd", "normal"),
+        ("预估净收益率（UE）", "ue_rate", "ue_rate_delta_pp", "normal"),
+    ]
+    with st.container(key="sandbox_kpis"):
+        for column, (label, key, delta_key, color) in zip(st.columns(4), cards):
+            base, sim = (
+                sandbox[section][key]
+                for section in ("baseline_summary", "scenario_summary")
+            )
+            delta = sandbox["deltas"][delta_key]
+            if key.endswith("_usd"):
+                value, reference = f"{sim / 10000:,.2f}", f"{base / 10000:,.2f}"
+                change = f"{delta / 10000:+,.2f} 万"
+            else:
+                value, reference = f"{sim:.2%}", f"{base:.2%}"
+                change = f"{delta:+.2f} 个百分点"
+            column.metric(
+                label,
+                value,
+                change if delta else 0,
+                delta_color=color,
+                delta_description=f"基准 {reference}",
+            )
+    fig = build_bad_debt_sandbox_chart(sandbox)
+    st.plotly_chart(
+        fig,
+        width="stretch",
+        theme=None,
+        config={"displayModeBar": False},
+        alt="各产品基准与当前情景的预估坏账额，单位为美元",
+    )
+    st.subheader("分产品期限测算明细")
+    st.caption("金额单位为美元。预估终损和预估 UE 分别为当前情景的终损率和净收益率。")
+    _workflow_table(sandbox["slices"], _SANDBOX_COLUMNS, money_format="%.2f")
+    st.download_button(
+        "下载坏账预估表 (.xlsx)",
+        export_bad_debt_excel(sandbox),
+        file_name=f"NovaCredit-{month}-{sandbox['scenario_label']}-坏账预估.xlsx",
+        mime=_EXCEL_MIME,
+        on_click="ignore",
+        icon=":material/download:",
+    )
+
+
+def reporting_workbench(db_path):
+    views = {
+        "异动巡检雷达": _anomaly_radar,
+        "一键周报与月报": _periodic_report,
+        "坏账预估沙盘": _bad_debt_sandbox,
+    }
+    selected = st.segmented_control(
+        "报表与监测工具",
+        list(views),
+        default="异动巡检雷达",
+        required=True,
+        label_visibility="collapsed",
+        key="workflow_view",
+    )
+    views[selected](db_path)
 
 
 _TABLE_NAMES = {
@@ -1011,7 +1367,7 @@ def main() -> None:
     load_dotenv()
     st.set_page_config(page_title=TITLE, page_icon=":material/analytics:", layout="wide")
     st.html(PAGE_STYLE)
-    ensure_warehouse_ready()
+    db_path = ensure_warehouse_ready()
     live, config = sidebar()
     st.html(
         '<header class="nc-hero"><h1><span>NovaCredit</span> · 消费信贷智能分析与归因工作台</h1>'
@@ -1020,11 +1376,13 @@ def main() -> None:
         "<span>确定性计算防幻觉</span></div></header>" + CONTROL_LOCALE,
         unsafe_allow_javascript=True,
     )
-    diagnosis, health, evaluation = st.tabs(
-        ["智能问数与异动诊断", "指标字典与数据健康", "消融评测看板"]
+    diagnosis, reporting, health, evaluation = st.tabs(
+        ["智能问数与异动诊断", "自动化报表与沙盘", "指标字典与数据健康", "消融评测看板"]
     )
     with diagnosis:
         workbench(live, config)
+    with reporting:
+        reporting_workbench(db_path)
     with health:
         health_panel()
     with evaluation:

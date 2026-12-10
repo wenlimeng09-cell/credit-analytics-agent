@@ -233,7 +233,10 @@ def test_app_offline(tmp_path, monkeypatch):
     app = AppTest.from_file(str(semantic.ROOT_DIR / "app.py"), default_timeout=20).run()
     assert not app.exception and not app.error
     assert path.is_file()
-    assert len(app.tabs) == 3 and app.chat_input[0].disabled
+    assert [tab.label for tab in app.tabs] == [
+        "智能问数与异动诊断", "自动化报表与沙盘", "指标字典与数据健康", "消融评测看板"
+    ]
+    assert app.chat_input[0].disabled
     assert [card.value for card in app.metric] == [
         "2026-12-08",
         "1",

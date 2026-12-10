@@ -373,9 +373,11 @@ def test_results_tab(tmp_path, monkeypatch, cli):
     ]
     monkeypatch.setattr(semantic, "ROOT_DIR", tmp_path)
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
-    assert not app.exception and not app.error and not app.tabs[2].warning
-    assert len(app.tabs[2].get("plotly_chart")) == 1
-    assert app.tabs[2].dataframe[0].value["题号"].tolist() == ["Q01"]
+    evaluation = app.tabs[3]
+    assert evaluation.label == "消融评测看板"
+    assert not app.exception and not app.error and not evaluation.warning
+    assert len(evaluation.get("plotly_chart")) == 1
+    assert evaluation.dataframe[0].value["题号"].tolist() == ["Q01"]
 
 
 def test_wrong_driver_and_contradictions():
