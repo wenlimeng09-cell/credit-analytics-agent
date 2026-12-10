@@ -1,0 +1,84 @@
+# NovaCredit Data Warehouse Schema Registry
+
+database: "data/credit_dw.duckdb"
+as_of_date: "2026-12-08"
+
+tables:
+  dwd_loan_orders:
+    description: "Order-level loan disbursement, revenue, funding cost, and vintage risk table (2026-01-01 to 2026-12-08)."
+    grain: "1 row per disbursed loan order (order_id)"
+    columns:
+      order_id: "Unique loan order identifier"
+      user_id: "User identifier"
+      grant_date: "Loan disbursement date (DATE)"
+      grant_month: "Disbursement month 'YYYY-MM' (VARCHAR)"
+      product_line: "Product package: P1_Prime, P2_Core, P3_Growth, P4_Lite (P4_Lite only has tenor_months=1)"
+      channel: "Acquisition channel: C1_Organic, C2_SocialAds, C3_Search, C4_Affiliate, C5_PartnerAPI"
+      loan_type: "'new' (first loan / 首贷) or 'repeat' (reloan / 续贷)"
+      tenor_months: "Loan tenor in months: 1, 3, or 6"
+      risk_tier: "Internal credit score band: A (best), B, C, D (highest risk)"
+      principal_amt: "Disbursed loan principal in USD (GMV)"
+      interest_fee_amt: "Contractual interest + fee gross revenue in USD"
+      funding_cost_amt: "Capital funding cost in USD"
+      first_due_date: "First installment due date (grant_date + 30 days)"
+      fpd7_mature_date: "Date when FPD7 observation window completes (grant_date + 37 days)"
+      is_fpd7_mature: "TRUE if fpd7_mature_date <= AS_OF_DATE (2026-12-08)"
+      fpd7_flag: "1 if 7+ days past due on first installment, 0 if paid, NULL if immature"
+      is_mob1_mature: "TRUE if grant_date + 60 days <= AS_OF_DATE"
+      mob1_d7_flag: "MOB1 7+ DPD flag (0/1/NULL)"
+      is_mob3_mature: "TRUE if grant_date + 120 days <= AS_OF_DATE"
+      mob3_d7_flag: "MOB3 7+ DPD flag (0/1/NULL)"
+      actual_bad_principal_amt: "Realized bad principal in USD (only populated if is_mob3_mature = TRUE)"
+
+  dws_reloan_funnel:
+    description: "Daily cohort funnel for paid-off users eligible to reloan."
+    grain: "1 row per (eligible_date, product_line, channel, tenor_months)"
+    columns:
+      eligible_date: "Date borrower became eligible to reloan after payoff (DATE)"
+      eligible_month: "Cohort month 'YYYY-MM' (VARCHAR)"
+      product_line: "Product package"
+      channel: "Original acquisition channel"
+      tenor_months: "Previous/target tenor (1, 3, 6; P4_Lite only 1)"
+      eligible_user_cnt: "Count of eligible repeat-loan users (denominator for reloan_7d_rate)"
+      is_7d_mature: "TRUE if eligible_date + 7 days <= AS_OF_DATE (<= 2026-12-01)"
+      apply_7d_cnt: "Users applying within 7 days (NULL if immature)"
+      approved_7d_cnt: "Users approved within 7 days (NULL if immature)"
+      granted_7d_cnt: "Users disbursed within 7 days (NULL if immature)"
+      granted_7d_gmv_usd: "Disbursed repeat GMV within 7 days in USD (NULL if immature)"
+
+  cfg_bad_debt_params:
+    description: "Conservative bad-debt forecast & unit economics parameters by product, loan type, and tenor."
+    grain: "1 row per (product_line, loan_type, tenor_months)"
+    columns:
+      product_line: "Product package"
+      loan_type: "'new' or 'repeat'"
+      tenor_months: "1, 3, or 6"
+      interest_fee_rate: "Contractual gross yield rate"
+      funding_cost_rate: "Capital funding cost rate"
+      growth_multiplier: "Multiplier projecting FPD7 to ultimate gross loss"
+      rollback_factor: "Recovery / cure rollback adjustment factor (< 1.0)"
+      param_version: "Parameter calibration version label"
+
+  dim_channel_cost:
+    description: "Daily marketing spend and new-loan acquisition volume by channel and product."
+    grain: "1 row per (stat_date, channel, product_line)"
+    columns:
+      stat_date: "Date (DATE)"
+      stat_month: "Month 'YYYY-MM'"
+      channel: "Acquisition channel"
+      product_line: "Product package"
+      new_granted_cnt: "Count of first-loan orders granted"
+      cpa_usd: "Cost per acquired new borrower in USD"
+      ad_spend_usd: "Total marketing spend in USD"
+
+  meta_pipeline_status:
+    description: "ETL freshness monitor per channel."
+    grain: "1 row per (table_name, channel)"
+    columns:
+      table_name: "Target table"
+      channel: "Channel name"
+      as_of_date: "Current reporting date (2026-12-08)"
+      latest_data_date: "Latest loaded date for this channel"
+      lag_days: "Days delayed behind as_of_date"
+      status: "'HEALTHY' or 'DELAYED'"
+      note: "Operational note"

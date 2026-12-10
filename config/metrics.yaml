@@ -1,0 +1,172 @@
+# NovaCredit Semantic Metric Registry (信贷指标语义层)
+# Used by Agent Tool `lookup_metric_spec` and Guardrails to enforce exact metric definitions.
+
+version: "1.0"
+as_of_date: "2026-12-08"
+
+global_rules:
+  maturity_coverage_threshold: 0.50
+  mtd_months: ["2026-12"]
+  mtd_elapsed_days: 8
+  mtd_calendar_days: 31
+  null_vs_zero_policy: >
+    Never coalesce NULL to 0 for immature cohorts, delayed channels, or zero-denominator slices.
+    Emit explicit status codes: INSUFFICIENT_MATURITY, SOURCE_DELAYED, NO_DENOMINATOR.
+
+metrics:
+  gmv_usd:
+    display_name: "放款金额 (GMV)"
+    aliases: ["GMV", "放款额", "放款金额", "放款规模", "总放款"]
+    table: "dwd_loan_orders"
+    sql_formula: "SUM(principal_amt)"
+    unit: "USD"
+    loan_type_scope: "all (new + repeat)"
+    maturity_required: false
+    mtd_rule: >
+      For MTD months (e.g. 2026-12, 8 elapsed days), NEVER compare raw MTD GMV directly against
+      a full calendar month (30/31 days) as a business drop. Compare daily_avg_gmv_usd =
+      SUM(principal_amt) / COUNT(DISTINCT grant_date), or full-month projection = daily_avg * calendar_days.
+    pitfalls:
+      - "Do not conflate MTD partial-month total with full-month total."
+      - "Check meta_pipeline_status for delayed channels (e.g., C5_PartnerAPI delayed since 2026-12-06)."
+
+  new_gmv_usd:
+    display_name: "首贷放款金额 (New Loan GMV)"
+    aliases: ["首贷GMV", "新客放款", "首借金额"]
+    table: "dwd_loan_orders"
+    sql_formula: "SUM(CASE WHEN loan_type = 'new' THEN principal_amt ELSE 0 END)"
+    required_filter: "loan_type = 'new'"
+    unit: "USD"
+    maturity_required: false
+
+  repeat_gmv_usd:
+    display_name: "复借/续贷放款金额 (Repeat Loan GMV)"
+    aliases: ["复借GMV", "续贷GMV", "老客放款", "续借金额"]
+    table: "dwd_loan_orders"
+    sql_formula: "SUM(CASE WHEN loan_type = 'repeat' THEN principal_amt ELSE 0 END)"
+    required_filter: "loan_type = 'repeat'"
+    unit: "USD"
+    maturity_required: false
+    pitfalls:
+      - "MUST exclude loan_type = 'new'. Never report total GMV as repeat GMV."
+
+  reloan_7d_rate:
+    display_name: "7日复借率 (7-Day Reloan Conversion Rate)"
+    aliases: ["复借率", "7日复借率", "续贷转化率", "老客复借率"]
+    table: "dws_reloan_funnel"
+    sql_formula: "1.0 * SUM(granted_7d_cnt) / NULLIF(SUM(eligible_user_cnt), 0)"
+    numerator: "SUM(granted_7d_cnt)"
+    denominator: "SUM(eligible_user_cnt)"
+    unit: "ratio"
+    maturity_required: true
+    maturity_column: "is_7d_mature"
+    maturity_window_days: 7
+    required_filter: "is_7d_mature = TRUE"
+    pitfalls:
+      - "MUST filter is_7d_mature = TRUE (eligible_date <= AS_OF_DATE - 7 days, i.e., <= 2026-12-01)."
+      - "Rows on 2026-12-02..08 have granted_7d_cnt IS NULL; never fill NULL with 0."
+      - "If SUM(eligible_user_cnt) = 0, return NO_DENOMINATOR (NULL), never 0.0%."
+
+  reloan_apply_rate:
+    display_name: "复借7日申请率"
+    aliases: ["复借申请率", "申请率"]
+    table: "dws_reloan_funnel"
+    sql_formula: "1.0 * SUM(apply_7d_cnt) / NULLIF(SUM(eligible_user_cnt), 0)"
+    unit: "ratio"
+    maturity_required: true
+    maturity_column: "is_7d_mature"
+    maturity_window_days: 7
+    required_filter: "is_7d_mature = TRUE"
+
+  reloan_approval_rate:
+    display_name: "复借审批通过率"
+    aliases: ["复借通过率", "审批通过率", "风控通过率"]
+    table: "dws_reloan_funnel"
+    sql_formula: "1.0 * SUM(approved_7d_cnt) / NULLIF(SUM(apply_7d_cnt), 0)"
+    unit: "ratio"
+    maturity_required: true
+    maturity_column: "is_7d_mature"
+    maturity_window_days: 7
+    required_filter: "is_7d_mature = TRUE"
+
+  reloan_grant_rate:
+    display_name: "复借审批后放款率"
+    aliases: ["复借提现率", "放款率", "动支率"]
+    table: "dws_reloan_funnel"
+    sql_formula: "1.0 * SUM(granted_7d_cnt) / NULLIF(SUM(approved_7d_cnt), 0)"
+    unit: "ratio"
+    maturity_required: true
+    maturity_column: "is_7d_mature"
+    maturity_window_days: 7
+    required_filter: "is_7d_mature = TRUE"
+
+  fpd7_rate:
+    display_name: "FPD7 首期7天逾期率"
+    aliases: ["FPD7", "首逾7", "首期逾期率", "早期风险"]
+    table: "dwd_loan_orders"
+    sql_formula: "1.0 * SUM(CASE WHEN is_fpd7_mature THEN fpd7_flag END) / NULLIF(SUM(CASE WHEN is_fpd7_mature THEN 1 ELSE 0 END), 0)"
+    unit: "ratio"
+    maturity_required: true
+    maturity_column: "is_fpd7_mature"
+    maturity_window_days: 37
+    required_filter: "is_fpd7_mature = TRUE"
+    pitfalls:
+      - "First due date = grant_date + 30d; FPD7 matures at grant_date + 37d."
+      - "As of 2026-12-08, 2026-10 is 100% mature, while 2026-11 has only 3.3% maturity coverage (< 50% threshold) -> emit INSUFFICIENT_MATURITY."
+      - "Never treat NULL fpd7_flag as 0."
+
+  mob1_d7_rate:
+    display_name: "MOB1 D7 逾期率"
+    aliases: ["MOB1", "MOB1 D7", "首月逾期"]
+    table: "dwd_loan_orders"
+    sql_formula: "AVG(CASE WHEN is_mob1_mature THEN mob1_d7_flag END)"
+    unit: "ratio"
+    maturity_required: true
+    maturity_column: "is_mob1_mature"
+    maturity_window_days: 60
+    required_filter: "is_mob1_mature = TRUE"
+
+  est_final_loss_rate:
+    display_name: "预估终损率 (Estimated Final Bad Debt Rate)"
+    aliases: ["预估坏账率", "终损率", "预估终损", "坏账率"]
+    table: "dwd_loan_orders JOIN cfg_bad_debt_params"
+    sql_formula: >
+      SUM(o.principal_amt * o.fpd7_flag * p.growth_multiplier * p.rollback_factor)
+      / NULLIF(SUM(o.principal_amt), 0)
+    unit: "ratio"
+    maturity_required: true
+    maturity_column: "is_fpd7_mature"
+    maturity_window_days: 37
+    required_filter: "o.is_fpd7_mature = TRUE"
+    pitfalls:
+      - "Must join cfg_bad_debt_params on (product_line, loan_type, tenor_months)."
+      - "Computed per granular slice then principal-weighted; never use simple unweighted average across products."
+
+  gross_yield_rate:
+    display_name: "名义息费收益率 (Yield 1 / Gross Yield)"
+    aliases: ["收益率", "收益率1", "息费率", "毛收益率"]
+    table: "dwd_loan_orders"
+    sql_formula: "SUM(interest_fee_amt) / NULLIF(SUM(principal_amt), 0)"
+    unit: "ratio"
+    maturity_required: false
+
+  est_ue_rate:
+    display_name: "预估单位经济效益 (Estimated UE Rate)"
+    aliases: ["UE", "利润率", "净收益率", "预估UE", "利润"]
+    table: "dwd_loan_orders JOIN cfg_bad_debt_params LEFT JOIN dim_channel_cost"
+    sql_formula: "(gross_income - funding_cost - est_bad_debt_amt - acq_cost) / NULLIF(gmv_usd, 0)"
+    unit: "ratio"
+    maturity_required: true
+    maturity_column: "is_fpd7_mature"
+    maturity_window_days: 37
+    pitfalls:
+      - "Explicitly state whether acquisition cost (ad_spend_usd) is included or excluded."
+      - "Requires mature FPD7 to forecast bad debt."
+
+  cpa_usd:
+    display_name: "首贷获客成本 (CPA)"
+    aliases: ["CPA", "获客成本", "单客成本"]
+    table: "dim_channel_cost"
+    sql_formula: "SUM(ad_spend_usd) / NULLIF(SUM(new_granted_cnt), 0)"
+    unit: "USD"
+    maturity_required: false

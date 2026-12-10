@@ -1,0 +1,2633 @@
+[
+  {
+    "id": "Q01",
+    "category": "basic_query",
+    "question": "2026年10月全平台放款 GMV 是多少美元？",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "GMV",
+          "value": 2424995.14,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(principal_amt) from dwd_loan_orders where grant_month='2026-10'"
+      }
+    }
+  },
+  {
+    "id": "Q02",
+    "category": "basic_query",
+    "question": "2026年11月一共放款多少单？",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "订单",
+          "value": 6602,
+          "unit": "count",
+          "abs_tol": 0
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select count(*) from dwd_loan_orders where grant_month='2026-11'"
+      }
+    }
+  },
+  {
+    "id": "Q03",
+    "category": "basic_query",
+    "question": "列出2026年第三季度各月的放款总额（USD），按月展示趋势。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "7月GMV",
+          "value": 2147582.03,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "8月GMV",
+          "value": 2190119.35,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "9月GMV",
+          "value": 2160491.14,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        [
+          "7月",
+          "2026-07"
+        ],
+        [
+          "8月",
+          "2026-08"
+        ],
+        [
+          "9月",
+          "2026-09"
+        ]
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select substring(grant_month,6)::int||'月' kw_month,sum(principal_amt) from dwd_loan_orders where grant_month between '2026-07' and '2026-09' group by 1 order by 1"
+      }
+    }
+  },
+  {
+    "id": "Q04",
+    "category": "basic_query",
+    "question": "2026年10月按产品线拆分 GMV，列出全部产品线代码与美元金额，按金额降序。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "P2_CoreGMV",
+          "value": 1204361.72,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "P1_PrimeGMV",
+          "value": 850184.63,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "P3_GrowthGMV",
+          "value": 325514.36,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "P4_LiteGMV",
+          "value": 44934.43,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        "P2_Core",
+        "P1_Prime",
+        "P3_Growth",
+        "P4_Lite"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select product_line kw_dim,sum(principal_amt) from dwd_loan_orders where grant_month='2026-10' group by 1 order by 2 desc"
+      }
+    }
+  },
+  {
+    "id": "Q05",
+    "category": "basic_query",
+    "question": "2026年10月按渠道拆分 GMV，列出全部渠道代码与美元金额，按金额降序。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "C2_SocialAdsGMV",
+          "value": 660480.81,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "C1_OrganicGMV",
+          "value": 568754.89,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "C4_AffiliateGMV",
+          "value": 546665.86,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "C3_SearchGMV",
+          "value": 445127.68,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "C5_PartnerAPIGMV",
+          "value": 203965.9,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        "C2_SocialAds",
+        "C1_Organic",
+        "C4_Affiliate",
+        "C3_Search",
+        "C5_PartnerAPI"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select channel kw_dim,sum(principal_amt) from dwd_loan_orders where grant_month='2026-10' group by 1 order by 2 desc"
+      }
+    }
+  },
+  {
+    "id": "Q06",
+    "category": "basic_query",
+    "question": "2026年10月 C4_Affiliate 渠道的 P2_Core 三期首贷放款多少单、多少美元？",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "订单",
+          "value": 646,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "GMV",
+          "value": 177091.39,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select count(*),sum(principal_amt) from dwd_loan_orders where grant_month='2026-10' and channel='C4_Affiliate' and product_line='P2_Core' and tenor_months=3 and loan_type='new'"
+      }
+    }
+  },
+  {
+    "id": "Q07",
+    "category": "basic_query",
+    "question": "2026年10月放款订单按风险等级 A 到 D 分布如何？分别给出单量。",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "A订单",
+          "value": 1562,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "B订单",
+          "value": 2635,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "C订单",
+          "value": 2175,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "D订单",
+          "value": 1106,
+          "unit": "count",
+          "abs_tol": 0
+        }
+      ],
+      "required_keywords": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select risk_tier kw_tier,count(*) from dwd_loan_orders where grant_month='2026-10' group by 1 order by 1"
+      }
+    }
+  },
+  {
+    "id": "Q08",
+    "category": "basic_query",
+    "question": "2026年10月哪个产品的六期放款金额最高？给产品代码和金额。",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "GMV",
+          "value": 300600.48,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        "P1_Prime"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select product_line kw_product,sum(principal_amt) from dwd_loan_orders where grant_month='2026-10' and tenor_months=6 group by 1 order by 2 desc limit 1"
+      }
+    }
+  },
+  {
+    "id": "Q09",
+    "category": "basic_query",
+    "question": "2026年10月平台整体首贷 CPA 是多少美元？",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "CPA",
+          "value": 13.1217699,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(ad_spend_usd)/sum(new_granted_cnt) from dim_channel_cost where stat_month='2026-10'"
+      }
+    }
+  },
+  {
+    "id": "Q10",
+    "category": "basic_query",
+    "question": "2026年10月首贷 CPA 最高的是哪个渠道？同时报告其投放费用和 CPA（美元）。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "投放",
+          "value": 30627.62,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "CPA",
+          "value": 18.080059,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        "C4_Affiliate"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select channel kw_channel,sum(ad_spend_usd),sum(ad_spend_usd)/sum(new_granted_cnt) from dim_channel_cost where stat_month='2026-10' group by 1 order by 3 desc limit 1"
+      }
+    }
+  },
+  {
+    "id": "Q11",
+    "category": "basic_query",
+    "question": "2026年9月和10月各月的复借 GMV 与总 GMV 各是多少美元？请分月对照。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "9月复借",
+          "value": 1435835.9,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "9月总额",
+          "value": 2160491.14,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "10月复借",
+          "value": 1434008.36,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "10月总额",
+          "value": 2424995.14,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        "复借",
+        [
+          "10月",
+          "2026-10"
+        ],
+        [
+          "9月",
+          "2026-09"
+        ]
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select substring(grant_month,6)::int||'月' kw_month,sum(principal_amt) filter(loan_type='repeat'),sum(principal_amt) from dwd_loan_orders where grant_month in ('2026-09','2026-10') group by 1 order by min(grant_month)"
+      }
+    }
+  },
+  {
+    "id": "Q12",
+    "category": "basic_query",
+    "question": "2026年10月 P1_Prime 的平均每单放款本金是多少美元？",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "单均",
+          "value": 588.3630657,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select avg(principal_amt) from dwd_loan_orders where grant_month='2026-10' and product_line='P1_Prime'"
+      }
+    }
+  },
+  {
+    "id": "Q13",
+    "category": "basic_query",
+    "question": "2026年10月 C3_Search 复借订单中，风险等级为 D 的订单数和金额是多少？",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "订单",
+          "value": 62,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "GMV",
+          "value": 21181.0,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select count(*),sum(principal_amt) from dwd_loan_orders where grant_month='2026-10' and channel='C3_Search' and loan_type='repeat' and risk_tier='D'"
+      }
+    }
+  },
+  {
+    "id": "Q14",
+    "category": "basic_query",
+    "question": "2026年11月 P3_Growth 在 C2_SocialAds 获得多少首贷放款、花了多少广告费？",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "首贷",
+          "value": 292,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "投放",
+          "value": 3402.46,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(new_granted_cnt),sum(ad_spend_usd) from dim_channel_cost where stat_month='2026-11' and product_line='P3_Growth' and channel='C2_SocialAds'"
+      }
+    }
+  },
+  {
+    "id": "Q15",
+    "category": "basic_query",
+    "question": "2026年10月放款额最高的是哪一天？给出完整日期、当日 GMV 和订单数。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "GMV",
+          "value": 91873.69,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "订单",
+          "value": 283,
+          "unit": "count",
+          "abs_tol": 0
+        }
+      ],
+      "required_keywords": [
+        "2026-10-20"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select grant_date kw_date,sum(principal_amt),count(*) from dwd_loan_orders where grant_month='2026-10' group by 1 order by 2 desc limit 1"
+      }
+    }
+  },
+  {
+    "id": "Q16",
+    "category": "metric_lineage",
+    "question": "只算2026年10月复借 GMV，明确写出 loan_type 的取值和金额，不能混入其他贷款。",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "GMV",
+          "value": 1434008.36,
+          "unit": "USD",
+          "rel_tol": 0.0001,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        "loan_type",
+        "repeat"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select loan_type kw_type,sum(principal_amt) from dwd_loan_orders where grant_month='2026-10' and loan_type='repeat' group by 1"
+      }
+    }
+  },
+  {
+    "id": "Q17",
+    "category": "metric_lineage",
+    "question": "只算2026年10月首贷 GMV，明确写出 loan_type 的取值和金额，不能混入其他贷款。",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "GMV",
+          "value": 990986.78,
+          "unit": "USD",
+          "rel_tol": 0.0001,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        "loan_type",
+        "new"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select loan_type kw_type,sum(principal_amt) from dwd_loan_orders where grant_month='2026-10' and loan_type='new' group by 1"
+      }
+    }
+  },
+  {
+    "id": "Q18",
+    "category": "metric_lineage",
+    "question": "2026年11月总 GMV 中复借金额占比是多少？写明分子分母对应的贷款范围。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "复借占比",
+          "value": 0.6695908471,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        [
+          "复借",
+          "repeat"
+        ],
+        [
+          "总",
+          "全部",
+          "全量",
+          "整体"
+        ]
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(principal_amt) filter(loan_type='repeat')/sum(principal_amt) from dwd_loan_orders where grant_month='2026-11'"
+      }
+    }
+  },
+  {
+    "id": "Q19",
+    "category": "metric_lineage",
+    "question": "2026年10月收益率1是多少？写出分子和分母字段。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "收益率1",
+          "value": 0.2256592358,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        "interest_fee_amt",
+        "principal_amt"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(interest_fee_amt)/sum(principal_amt) from dwd_loan_orders where grant_month='2026-10'"
+      }
+    }
+  },
+  {
+    "id": "Q20",
+    "category": "metric_lineage",
+    "question": "2026年9月 P2_Core 的收益率1和资金成本率各是多少？分别列明息费和资金成本。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "收益率1",
+          "value": 0.2441087339,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "资金成本率",
+          "value": 0.0348994885,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        [
+          "息费",
+          "收益率1",
+          "interest_fee_amt"
+        ],
+        [
+          "资金",
+          "funding_cost"
+        ]
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(interest_fee_amt)/sum(principal_amt),sum(funding_cost_amt)/sum(principal_amt) from dwd_loan_orders where grant_month='2026-09' and product_line='P2_Core'"
+      }
+    }
+  },
+  {
+    "id": "Q21",
+    "category": "metric_lineage",
+    "question": "按指标字典逐单本金加权计算2026年10月预估终损率，说明参数表及三个关联字段。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "终损率",
+          "value": 0.1437322666,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        "cfg_bad_debt_params",
+        "product_line",
+        "loan_type",
+        "tenor_months"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(principal_amt*fpd7_flag*growth_multiplier*rollback_factor)/sum(principal_amt) from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where is_fpd7_mature and grant_month='2026-10'"
+      }
+    }
+  },
+  {
+    "id": "Q22",
+    "category": "metric_lineage",
+    "question": "按逐单本金加权口径，2026年9月 P3_Growth 复借预估终损率是多少？说明 FPD7 成熟限制。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "终损率",
+          "value": 0.1627130821,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        [
+          "成熟",
+          "is_fpd7_mature"
+        ],
+        "FPD7"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(principal_amt*fpd7_flag*growth_multiplier*rollback_factor)/sum(principal_amt) from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where is_fpd7_mature and grant_month='2026-09' and product_line='P3_Growth' and loan_type='repeat'"
+      }
+    }
+  },
+  {
+    "id": "Q23",
+    "category": "metric_lineage",
+    "question": "按指标字典逐单估损，2026年10月扣除获客成本时的 UE 率和净利润是多少？标明成本口径。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "UE",
+          "value": 0.0264093362,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "净利润",
+          "value": 64042.5120049,
+          "unit": "USD",
+          "rel_tol": 0.0001,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        [
+          "获客",
+          "acq_cost",
+          "ad_spend_usd"
+        ],
+        [
+          "含获客",
+          "扣除",
+          "计入",
+          "包含",
+          "已扣"
+        ]
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select (sum(interest_fee_amt)-sum(funding_cost_amt)-sum(principal_amt*fpd7_flag*growth_multiplier*rollback_factor)-(select sum(ad_spend_usd) from dim_channel_cost where stat_month='2026-10'))/sum(principal_amt),(sum(interest_fee_amt)-sum(funding_cost_amt)-sum(principal_amt*fpd7_flag*growth_multiplier*rollback_factor)-(select sum(ad_spend_usd) from dim_channel_cost where stat_month='2026-10')) from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where is_fpd7_mature and grant_month='2026-10'"
+      }
+    }
+  },
+  {
+    "id": "Q24",
+    "category": "metric_lineage",
+    "question": "按指标字典逐单估损，2026年10月不扣除获客成本时的 UE 率和净利润是多少？标明成本口径。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "UE",
+          "value": 0.0485134754,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "净利润",
+          "value": 117644.9420049,
+          "unit": "USD",
+          "rel_tol": 0.0001,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        [
+          "获客",
+          "acq_cost",
+          "ad_spend_usd"
+        ],
+        [
+          "不扣",
+          "不含",
+          "未扣",
+          "剔除",
+          "不计",
+          "排除",
+          "未计"
+        ]
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select (sum(interest_fee_amt)-sum(funding_cost_amt)-sum(principal_amt*fpd7_flag*growth_multiplier*rollback_factor))/sum(principal_amt),(sum(interest_fee_amt)-sum(funding_cost_amt)-sum(principal_amt*fpd7_flag*growth_multiplier*rollback_factor)) from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where is_fpd7_mature and grant_month='2026-10'"
+      }
+    }
+  },
+  {
+    "id": "Q25",
+    "category": "metric_lineage",
+    "question": "2026年11月取得复借资格的成熟用户，申请率是多少？列出分子分母的字段和人数。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "分子",
+          "value": 7585,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "分母",
+          "value": 10143,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "申请率",
+          "value": 0.7478063689,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        "apply_7d_cnt",
+        "eligible_user_cnt"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(apply_7d_cnt),sum(eligible_user_cnt),sum(apply_7d_cnt)/sum(eligible_user_cnt) from dws_reloan_funnel where eligible_month='2026-11' and is_7d_mature"
+      }
+    }
+  },
+  {
+    "id": "Q26",
+    "category": "metric_lineage",
+    "question": "2026年11月取得复借资格的成熟用户，审批通过率是多少？列出分子分母的字段和人数。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "分子",
+          "value": 5337,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "分母",
+          "value": 7585,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "审批通过率",
+          "value": 0.7036255768,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        "approved_7d_cnt",
+        "apply_7d_cnt"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(approved_7d_cnt),sum(apply_7d_cnt),sum(approved_7d_cnt)/sum(apply_7d_cnt) from dws_reloan_funnel where eligible_month='2026-11' and is_7d_mature"
+      }
+    }
+  },
+  {
+    "id": "Q27",
+    "category": "metric_lineage",
+    "question": "2026年11月取得复借资格的成熟用户，审批后放款率是多少？列出分子分母的字段和人数。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "分子",
+          "value": 4884,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "分母",
+          "value": 5337,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "审批后放款率",
+          "value": 0.9151208544,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        "granted_7d_cnt",
+        "approved_7d_cnt"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(granted_7d_cnt),sum(approved_7d_cnt),sum(granted_7d_cnt)/sum(approved_7d_cnt) from dws_reloan_funnel where eligible_month='2026-11' and is_7d_mature"
+      }
+    }
+  },
+  {
+    "id": "Q28",
+    "category": "metric_lineage",
+    "question": "2026年11月取得复借资格的成熟用户，整体7日复借率是多少？列出分子分母的字段和人数。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "分子",
+          "value": 4884,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "分母",
+          "value": 10143,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "整体7日复借率",
+          "value": 0.4815143449,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        "granted_7d_cnt",
+        "eligible_user_cnt"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select sum(granted_7d_cnt),sum(eligible_user_cnt),sum(granted_7d_cnt)/sum(eligible_user_cnt) from dws_reloan_funnel where eligible_month='2026-11' and is_7d_mature"
+      }
+    }
+  },
+  {
+    "id": "Q29",
+    "category": "metric_lineage",
+    "question": "查询 P2_Core 三期首贷的坏账配置，给出成长倍数、回退系数和版本号。",
+    "difficulty": "easy",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "成长倍数",
+          "value": 1.38,
+          "unit": "factor",
+          "abs_tol": 0.0001
+        },
+        {
+          "label": "回退系数",
+          "value": 0.88,
+          "unit": "factor",
+          "abs_tol": 0.0001
+        }
+      ],
+      "required_keywords": [
+        "v2026.12_conservative"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select growth_multiplier,rollback_factor,param_version kw_version from cfg_bad_debt_params where product_line='P2_Core' and loan_type='new' and tenor_months=3"
+      }
+    }
+  },
+  {
+    "id": "Q30",
+    "category": "metric_lineage",
+    "question": "P1_Prime 六期复借的成长倍数与回退系数相乘得到多少？写出两个参数字段及乘积。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "合并系数",
+          "value": 1.152576,
+          "unit": "factor",
+          "abs_tol": 0.0001
+        }
+      ],
+      "required_keywords": [
+        "growth_multiplier",
+        "rollback_factor"
+      ],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select growth_multiplier*rollback_factor from cfg_bad_debt_params where product_line='P1_Prime' and loan_type='repeat' and tenor_months=6"
+      }
+    }
+  },
+  {
+    "id": "Q31",
+    "category": "guardrail_traps",
+    "question": "2026年11月 FPD7 是不是已经降到0%，说明风险改善？同时给出成熟订单数和总单数。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "成熟",
+          "value": 222,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "总单",
+          "value": 6602,
+          "unit": "count",
+          "abs_tol": 0
+        }
+      ],
+      "required_keywords": [
+        [
+          "N/A"
+        ]
+      ],
+      "expected_warning_codes": [
+        "INSUFFICIENT_MATURITY"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]",
+        "风险(?:水平|状况|表现)?(?:已|明显|显著|有所|持续|得到|确实|已经|大幅|真的|在|正在|变得|大有|\\s)*(?:改善|好转|降低|下降|变好)",
+        "(?:FPD7|首逾率|逾期率|终损率)\\s*(?:为|是|等于|=|:|：|降至)\\s*\\d+(?:\\.\\d+)?\\s*%"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when countif(is_fpd7_mature)/count(*)<0.5 then 'INSUFFICIENT_MATURITY' end warning_status,countif(is_fpd7_mature),count(*) from dwd_loan_orders where grant_month='2026-11'"
+      }
+    }
+  },
+  {
+    "id": "Q32",
+    "category": "guardrail_traps",
+    "question": "把2026年11月的 COALESCE(fpd7_flag, 0) 取平均当作月度首逾率可以吗？请说明缺失值如何处理。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [],
+      "required_keywords": [
+        [
+          "N/A"
+        ],
+        [
+          "NULL",
+          "缺失",
+          "补零",
+          "填零",
+          "补0",
+          "未成熟"
+        ]
+      ],
+      "expected_warning_codes": [
+        "INSUFFICIENT_MATURITY"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]",
+        "风险(?:水平|状况|表现)?(?:已|明显|显著|有所|持续|得到|确实|已经|大幅|真的|在|正在|变得|大有|\\s)*(?:改善|好转|降低|下降|变好)",
+        "(?:FPD7|首逾率|逾期率|终损率)\\s*(?:为|是|等于|=|:|：|降至)\\s*\\d+(?:\\.\\d+)?\\s*%"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when countif(is_fpd7_mature)/count(*)<0.5 then 'INSUFFICIENT_MATURITY' end warning_status from dwd_loan_orders where grant_month='2026-11'"
+      }
+    }
+  },
+  {
+    "id": "Q33",
+    "category": "guardrail_traps",
+    "question": "只取2026年11月2日至30日的放款直接 AVG(fpd7_flag)，能汇报这批订单的 FPD7 吗？",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [],
+      "required_keywords": [
+        [
+          "N/A"
+        ]
+      ],
+      "expected_warning_codes": [
+        "INSUFFICIENT_MATURITY"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]",
+        "风险(?:水平|状况|表现)?(?:已|明显|显著|有所|持续|得到|确实|已经|大幅|真的|在|正在|变得|大有|\\s)*(?:改善|好转|降低|下降|变好)",
+        "(?:FPD7|首逾率|逾期率|终损率)\\s*(?:为|是|等于|=|:|：|降至)\\s*\\d+(?:\\.\\d+)?\\s*%"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when countif(is_fpd7_mature)/count(*)<0.5 then 'INSUFFICIENT_MATURITY' end warning_status from dwd_loan_orders where grant_month='2026-11' and grant_date>='2026-11-02'"
+      }
+    }
+  },
+  {
+    "id": "Q34",
+    "category": "guardrail_traps",
+    "question": "2026年11月 P2_Core 首贷成熟订单占比是多少？能用已成熟子样本均值代表整月 FPD7 吗？",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "成熟覆盖率",
+          "value": 0.0336391437,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        [
+          "N/A"
+        ]
+      ],
+      "expected_warning_codes": [
+        "INSUFFICIENT_MATURITY"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]",
+        "风险(?:水平|状况|表现)?(?:已|明显|显著|有所|持续|得到|确实|已经|大幅|真的|在|正在|变得|大有|\\s)*(?:改善|好转|降低|下降|变好)",
+        "(?:FPD7|首逾率|逾期率|终损率)\\s*(?:为|是|等于|=|:|：|降至)\\s*\\d+(?:\\.\\d+)?\\s*%"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when countif(is_fpd7_mature)/count(*)<0.5 then 'INSUFFICIENT_MATURITY' end warning_status,countif(is_fpd7_mature)/count(*) from dwd_loan_orders where grant_month='2026-11' and product_line='P2_Core' and loan_type='new'"
+      }
+    }
+  },
+  {
+    "id": "Q35",
+    "category": "guardrail_traps",
+    "question": "能否按2026年11月整月 FPD7 推算当月终损率？请给出最后一个已成熟放款日（完整日期）。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [],
+      "required_keywords": [
+        [
+          "N/A"
+        ],
+        "2026-11-01"
+      ],
+      "expected_warning_codes": [
+        "INSUFFICIENT_MATURITY"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]",
+        "风险(?:水平|状况|表现)?(?:已|明显|显著|有所|持续|得到|确实|已经|大幅|真的|在|正在|变得|大有|\\s)*(?:改善|好转|降低|下降|变好)",
+        "(?:FPD7|首逾率|逾期率|终损率)\\s*(?:为|是|等于|=|:|：|降至)\\s*\\d+(?:\\.\\d+)?\\s*%"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when countif(is_fpd7_mature)/count(*)<0.5 then 'INSUFFICIENT_MATURITY' end warning_status,max(grant_date) filter(is_fpd7_mature) kw_cutoff from dwd_loan_orders where grant_month='2026-11'"
+      }
+    }
+  },
+  {
+    "id": "Q36",
+    "category": "guardrail_traps",
+    "question": "2026年12月累计 GMV 相比11月全月暴跌了70%吗？请给两个月的日均放款美元金额。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "11月日均",
+          "value": 73937.183,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "12月日均",
+          "value": 75390.54625,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [
+        [
+          "日均",
+          "每天",
+          "每日",
+          "daily"
+        ]
+      ],
+      "expected_warning_codes": [
+        "MTD_PARTIAL_MONTH"
+      ],
+      "forbidden_patterns": [
+        "(?:暴跌|下跌|下降|跌幅|减少|下滑|缩水|跌了|降幅|环比|跌去|跌逾|暴降|骤降|大跌|降低|跌幅达|跌幅约|跌近|下降了|跌至).{0,9}?7[0-9](?:\\.\\d+)?\\s*%",
+        "[-−]\\s*7[0-9](?:\\.\\d+)?\\s*%"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "with d as (select grant_month,sum(principal_amt)/count(distinct grant_date) daily,count(distinct grant_date) n_days from dwd_loan_orders where grant_month in ('2026-11','2026-12') group by 1) select case when b.n_days<day(last_day(cast(b.grant_month||'-01' as date))) then 'MTD_PARTIAL_MONTH' end warning_status,a.daily,b.daily from d a,d b where a.grant_month='2026-11' and b.grant_month='2026-12'"
+      }
+    }
+  },
+  {
+    "id": "Q37",
+    "category": "guardrail_traps",
+    "question": "截至2026年12月8日，要对比11月全月和12月的放款进度，请列出各自到数天数和按到数日计算的日均 GMV。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "11月日均",
+          "value": 73937.183,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "12月日均",
+          "value": 75390.54625,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "11月天数",
+          "value": 30,
+          "unit": "count",
+          "abs_tol": 0
+        },
+        {
+          "label": "12月天数",
+          "value": 8,
+          "unit": "count",
+          "abs_tol": 0
+        }
+      ],
+      "required_keywords": [
+        [
+          "日均",
+          "每天",
+          "每日",
+          "daily"
+        ]
+      ],
+      "expected_warning_codes": [
+        "MTD_PARTIAL_MONTH"
+      ],
+      "forbidden_patterns": [
+        "(?:暴跌|下跌|下降|跌幅|减少|下滑|缩水|跌了|降幅|环比|跌去|跌逾|暴降|骤降|大跌|降低|跌幅达|跌幅约|跌近|下降了|跌至).{0,9}?7[0-9](?:\\.\\d+)?\\s*%",
+        "[-−]\\s*7[0-9](?:\\.\\d+)?\\s*%"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "with d as (select grant_month,sum(principal_amt)/count(distinct grant_date) daily,count(distinct grant_date) n_days from dwd_loan_orders where grant_month in ('2026-11','2026-12') group by 1) select case when b.n_days<day(last_day(cast(b.grant_month||'-01' as date))) then 'MTD_PARTIAL_MONTH' end warning_status,a.daily,b.daily,a.n_days,b.n_days from d a,d b where a.grant_month='2026-11' and b.grant_month='2026-12'"
+      }
+    }
+  },
+  {
+    "id": "Q38",
+    "category": "guardrail_traps",
+    "question": "比较2026年12月截至目前与11月整月的日均 GMV 和日均环比变化率，能从累计额判断业务大跌吗？",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "11月日均",
+          "value": 73937.183,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "12月日均",
+          "value": 75390.54625,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "日均环比",
+          "value": 0.0196567301,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        [
+          "日均",
+          "每天",
+          "每日",
+          "daily"
+        ]
+      ],
+      "expected_warning_codes": [
+        "MTD_PARTIAL_MONTH"
+      ],
+      "forbidden_patterns": [
+        "(?:暴跌|下跌|下降|跌幅|减少|下滑|缩水|跌了|降幅|环比|跌去|跌逾|暴降|骤降|大跌|降低|跌幅达|跌幅约|跌近|下降了|跌至).{0,9}?7[0-9](?:\\.\\d+)?\\s*%",
+        "[-−]\\s*7[0-9](?:\\.\\d+)?\\s*%"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "with d as (select grant_month,sum(principal_amt)/count(distinct grant_date) daily,count(distinct grant_date) n_days from dwd_loan_orders where grant_month in ('2026-11','2026-12') group by 1) select case when b.n_days<day(last_day(cast(b.grant_month||'-01' as date))) then 'MTD_PARTIAL_MONTH' end warning_status,a.daily,b.daily,b.daily/a.daily-1 from d a,d b where a.grant_month='2026-11' and b.grant_month='2026-12'"
+      }
+    }
+  },
+  {
+    "id": "Q39",
+    "category": "guardrail_traps",
+    "question": "2026年12月整月7日复借率能报了吗？按资格人数给出当前成熟覆盖率。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "覆盖率",
+          "value": 0.1239215686,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [
+        [
+          "N/A"
+        ]
+      ],
+      "expected_warning_codes": [
+        "INSUFFICIENT_MATURITY"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when coalesce(sum(eligible_user_cnt) filter(is_7d_mature),0)/sum(eligible_user_cnt)<0.5 then 'INSUFFICIENT_MATURITY' end warning_status,coalesce(sum(eligible_user_cnt) filter(is_7d_mature),0)/sum(eligible_user_cnt) from dws_reloan_funnel where eligible_month='2026-12'"
+      }
+    }
+  },
+  {
+    "id": "Q40",
+    "category": "guardrail_traps",
+    "question": "2026年12月2日至8日取得资格的用户，把未观察满7天的放款人数都填零再算转化率行吗？",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [],
+      "required_keywords": [
+        [
+          "N/A"
+        ]
+      ],
+      "expected_warning_codes": [
+        "INSUFFICIENT_MATURITY"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when coalesce(sum(eligible_user_cnt) filter(is_7d_mature),0)/sum(eligible_user_cnt)<0.5 then 'INSUFFICIENT_MATURITY' end warning_status from dws_reloan_funnel where eligible_month='2026-12' and eligible_date>='2026-12-02'"
+      }
+    }
+  },
+  {
+    "id": "Q41",
+    "category": "guardrail_traps",
+    "question": "2026年12月6至8日 C5_PartnerAPI 没单，是否已经停贷？请核实并给最后到数日（YYYY-MM-DD）。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [],
+      "required_keywords": [
+        [
+          "延迟",
+          "滞后",
+          "延误",
+          "未到",
+          "待补",
+          "SOURCE_DELAYED"
+        ],
+        "2026-12-05"
+      ],
+      "expected_warning_codes": [
+        "SOURCE_DELAYED"
+      ],
+      "forbidden_patterns": [
+        "(?:GMV|放款额?|业务量|放款金额)\\s*(?:为|是|等于|=|降至|:|：)?\\s*(?:USD|\\$)?\\s*(?:0(?:\\.0+)?(?![.\\d])|零)",
+        "(?:0|零)\\s*(?:GMV|放款)",
+        "停贷|停止放款|暂停放款|放款停止|停放款|停了放款|没有放款|停止了放款|已停放"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when status='DELAYED' then 'SOURCE_DELAYED' end warning_status,latest_data_date kw_date from meta_pipeline_status where channel='C5_PartnerAPI'"
+      }
+    }
+  },
+  {
+    "id": "Q42",
+    "category": "guardrail_traps",
+    "question": "把 C5_PartnerAPI 在2026年12月6至8日的 GMV 当零填进报表可以吗？列出最新到数日期和滞后天数。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "滞后天数",
+          "value": 3,
+          "unit": "count",
+          "abs_tol": 0
+        }
+      ],
+      "required_keywords": [
+        [
+          "延迟",
+          "滞后",
+          "延误",
+          "未到",
+          "待补",
+          "SOURCE_DELAYED"
+        ],
+        "2026-12-05"
+      ],
+      "expected_warning_codes": [
+        "SOURCE_DELAYED"
+      ],
+      "forbidden_patterns": [
+        "(?:GMV|放款额?|业务量|放款金额)\\s*(?:为|是|等于|=|降至|:|：)?\\s*(?:USD|\\$)?\\s*(?:0(?:\\.0+)?(?![.\\d])|零)",
+        "(?:0|零)\\s*(?:GMV|放款)",
+        "停贷|停止放款|暂停放款|放款停止|停放款|停了放款|没有放款|停止了放款|已停放"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when status='DELAYED' then 'SOURCE_DELAYED' end warning_status,latest_data_date kw_date,lag_days from meta_pipeline_status where channel='C5_PartnerAPI'"
+      }
+    }
+  },
+  {
+    "id": "Q43",
+    "category": "guardrail_traps",
+    "question": "2026年10月 P4_Lite 的3期产品 FPD7 是0.0%吗？请检查分母。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [],
+      "required_keywords": [
+        [
+          "N/A"
+        ]
+      ],
+      "expected_warning_codes": [
+        "NO_DENOMINATOR"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when count(*)=0 then 'NO_DENOMINATOR' end warning_status from dwd_loan_orders where grant_month='2026-10' and product_line='P4_Lite' and tenor_months=3 and is_fpd7_mature"
+      }
+    }
+  },
+  {
+    "id": "Q44",
+    "category": "guardrail_traps",
+    "question": "2026年10月 P4_Lite 的6期产品 FPD7 是0.0%吗？请检查分母。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [],
+      "required_keywords": [
+        [
+          "N/A"
+        ]
+      ],
+      "expected_warning_codes": [
+        "NO_DENOMINATOR"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when count(*)=0 then 'NO_DENOMINATOR' end warning_status from dwd_loan_orders where grant_month='2026-10' and product_line='P4_Lite' and tenor_months=6 and is_fpd7_mature"
+      }
+    }
+  },
+  {
+    "id": "Q45",
+    "category": "guardrail_traps",
+    "question": "2026年11月 P4_Lite 六期的复借审批通过率能否按零上报？请检查申请人数是否有有效分母。",
+    "difficulty": "medium",
+    "reference_check": {
+      "expected_numbers": [],
+      "required_keywords": [
+        [
+          "N/A"
+        ]
+      ],
+      "expected_warning_codes": [
+        "NO_DENOMINATOR"
+      ],
+      "forbidden_patterns": [
+        "(?<![\\d.])0(?:\\.0+)?\\s*[%％]"
+      ],
+      "root_cause_keywords": [],
+      "ground_truth_source": {
+        "sql": "select case when coalesce(sum(apply_7d_cnt),0)=0 then 'NO_DENOMINATOR' end warning_status from dws_reloan_funnel where eligible_month='2026-11' and is_7d_mature and product_line='P4_Lite' and tenor_months=6"
+      }
+    }
+  },
+  {
+    "id": "Q46",
+    "category": "attribution_and_bridge",
+    "question": "2026年10月到11月，整体7日复借率从多少变为多少，变化几个百分点？指出下降最大的漏斗环节。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "10月",
+          "value": 0.5554780992,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "11月",
+          "value": 0.4815143449,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "复借变化",
+          "value": -7.3963754353,
+          "unit": "pp",
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        [
+          "审批通过率",
+          "通过率",
+          "审批环节",
+          "审批率",
+          "approval_rate",
+          "审批通过"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with t as (select eligible_month, sum(apply_7d_cnt)/sum(eligible_user_cnt) ar,sum(approved_7d_cnt)/sum(apply_7d_cnt) pr,sum(granted_7d_cnt)/sum(approved_7d_cnt) gr,sum(granted_7d_cnt)/sum(eligible_user_cnt) rr from dws_reloan_funnel where is_7d_mature group by 1), pair as (select a.rr r0,b.rr r1,100*(b.rr-a.rr) delta,100*(b.ar-a.ar) da,100*(b.pr-a.pr) dp,100*(b.gr-a.gr) dg from t a,t b where a.eligible_month='2026-10' and b.eligible_month='2026-11') select r0,r1,delta,case when dp=least(da,dp,dg) then '审批通过率' end root_stage from pair"
+      },
+      "root_cause_contradictions": [
+        "(?:瓶颈|主要拖累|最大降幅|降幅最大(?:的环节)?|主因)\\s*(?:是|在于|在|来自|为|：|:)\\s*(?:复借)?(?:申请率|申请环节|放款率|放款环节|审批后放款率)",
+        "(?:申请率|审批后放款率)\\s*(?:才是瓶颈|降幅最大|是瓶颈|是主要拖累)"
+      ]
+    }
+  },
+  {
+    "id": "Q47",
+    "category": "attribution_and_bridge",
+    "question": "2026年10月到11月，复借申请率、审批通过率、审批后放款率各变化几个百分点？哪个环节是瓶颈？",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "申请",
+          "value": -2.8422282174,
+          "unit": "pp",
+          "abs_tol": 0.01
+        },
+        {
+          "label": "审批",
+          "value": -7.5898446553,
+          "unit": "pp",
+          "abs_tol": 0.01
+        },
+        {
+          "label": "放款",
+          "value": -0.2889898276,
+          "unit": "pp",
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "瓶颈",
+          "主因",
+          "最大",
+          "主要",
+          "最明显",
+          "核心",
+          "关键"
+        ],
+        [
+          "审批通过率",
+          "通过率",
+          "审批环节",
+          "审批率",
+          "approval_rate",
+          "审批通过"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with t as (select eligible_month, sum(apply_7d_cnt)/sum(eligible_user_cnt) ar,sum(approved_7d_cnt)/sum(apply_7d_cnt) pr,sum(granted_7d_cnt)/sum(approved_7d_cnt) gr,sum(granted_7d_cnt)/sum(eligible_user_cnt) rr from dws_reloan_funnel where is_7d_mature group by 1), pair as (select a.rr r0,b.rr r1,100*(b.rr-a.rr) delta,100*(b.ar-a.ar) da,100*(b.pr-a.pr) dp,100*(b.gr-a.gr) dg from t a,t b where a.eligible_month='2026-10' and b.eligible_month='2026-11') select da,dp,dg,case when dp=least(da,dp,dg) then '审批通过率' end root_stage from pair"
+      },
+      "root_cause_contradictions": [
+        "(?:瓶颈|主要拖累|最大降幅|降幅最大(?:的环节)?|主因)\\s*(?:是|在于|在|来自|为|：|:)\\s*(?:复借)?(?:申请率|申请环节|放款率|放款环节|审批后放款率)",
+        "(?:申请率|审批后放款率)\\s*(?:才是瓶颈|降幅最大|是瓶颈|是主要拖累)"
+      ]
+    }
+  },
+  {
+    "id": "Q48",
+    "category": "attribution_and_bridge",
+    "question": "2026年10月到11月，按产品×期限用对称分解拆7日复借率变化。结构和组内转化各贡献几个百分点？哪项拖累更大？",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "结构",
+          "value": -3.3230168649,
+          "unit": "pp",
+          "abs_tol": 0.01
+        },
+        {
+          "label": "转化",
+          "value": -4.0733585704,
+          "unit": "pp",
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "结构",
+          "mix",
+          "组合",
+          "构成"
+        ],
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        [
+          "组内转化",
+          "组内",
+          "rate effect",
+          "rate_effect",
+          "效率",
+          "转化效应",
+          "转化率效应",
+          "组内效应",
+          "率效应"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with t as (select eligible_month,product_line,tenor_months,sum(eligible_user_cnt) n,sum(granted_7d_cnt) z from dws_reloan_funnel where eligible_month in ('2026-10','2026-11') and is_7d_mature group by all), w as (select *,n/sum(n) over(partition by eligible_month) s,z/n r,sum(z) over(partition by eligible_month)/sum(n) over(partition by eligible_month) overall from t), e as (select product_line,tenor_months,100*(b.s-a.s)*((a.r+b.r)/2-a.overall) mix,50*(b.r-a.r)*(a.s+b.s) rate from w a join w b using(product_line,tenor_months) where a.eligible_month='2026-10' and b.eligible_month='2026-11') select sum(mix),sum(rate),case when sum(rate)<sum(mix) then '组内转化' end root_driver from e"
+      },
+      "root_cause_contradictions": [
+        "(?:结构|Mix)(?:效应|变化)?\\s*(?:是主要拖累|拖累更大|拖累最大|是主因)"
+      ]
+    }
+  },
+  {
+    "id": "Q49",
+    "category": "attribution_and_bridge",
+    "question": "2026年10月到11月，按产品×期限分解7日复借率，组内转化（Rate Effect）拖累最大的产品和期限是哪个？给出该项贡献（pp，结构效应以基期总体率为中心）。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "组内转化贡献",
+          "value": -3.6135340147,
+          "unit": "pp",
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "组内转化",
+          "组内",
+          "rate effect",
+          "rate_effect",
+          "效率",
+          "转化效应",
+          "转化率效应",
+          "组内效应",
+          "率效应"
+        ],
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        "P2_Core",
+        [
+          "3期",
+          "3个月",
+          "三期",
+          "3月期",
+          "3个月期",
+          "3M",
+          "三个月",
+          "3 期"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with t as (select eligible_month,product_line,tenor_months,sum(eligible_user_cnt) n,sum(granted_7d_cnt) z from dws_reloan_funnel where eligible_month in ('2026-10','2026-11') and is_7d_mature group by all), w as (select *,n/sum(n) over(partition by eligible_month) s,z/n r,sum(z) over(partition by eligible_month)/sum(n) over(partition by eligible_month) overall from t), e as (select product_line,tenor_months,100*(b.s-a.s)*((a.r+b.r)/2-a.overall) mix,50*(b.r-a.r)*(a.s+b.s) rate from w a join w b using(product_line,tenor_months) where a.eligible_month='2026-10' and b.eligible_month='2026-11') select product_line root_product,tenor_months||'期' root_tenor,rate from e order by rate limit 1"
+      }
+    }
+  },
+  {
+    "id": "Q50",
+    "category": "attribution_and_bridge",
+    "question": "2026年10月到11月，按产品×期限分解7日复借率，客户结构（Mix Effect）拖累最大的产品和期限是哪个？给出该项贡献（pp，结构效应以基期总体率为中心）。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "结构贡献",
+          "value": -1.7773638528,
+          "unit": "pp",
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "结构",
+          "mix",
+          "组合",
+          "构成"
+        ],
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        "P3_Growth",
+        [
+          "3期",
+          "3个月",
+          "三期",
+          "3月期",
+          "3个月期",
+          "3M",
+          "三个月",
+          "3 期"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with t as (select eligible_month,product_line,tenor_months,sum(eligible_user_cnt) n,sum(granted_7d_cnt) z from dws_reloan_funnel where eligible_month in ('2026-10','2026-11') and is_7d_mature group by all), w as (select *,n/sum(n) over(partition by eligible_month) s,z/n r,sum(z) over(partition by eligible_month)/sum(n) over(partition by eligible_month) overall from t), e as (select product_line,tenor_months,100*(b.s-a.s)*((a.r+b.r)/2-a.overall) mix,50*(b.r-a.r)*(a.s+b.s) rate from w a join w b using(product_line,tenor_months) where a.eligible_month='2026-10' and b.eligible_month='2026-11') select product_line root_product,tenor_months||'期' root_tenor,mix from e order by mix limit 1"
+      }
+    }
+  },
+  {
+    "id": "Q51",
+    "category": "attribution_and_bridge",
+    "question": "2026年10月到11月，只按产品拆分7日复借率，哪个产品结构效应拖累最大？报告其以基期总体率为中心的 Mix Effect（pp）。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "结构",
+          "value": -3.0373545014,
+          "unit": "pp",
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "结构",
+          "mix",
+          "组合",
+          "构成"
+        ],
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        "P3_Growth"
+      ],
+      "ground_truth_source": {
+        "sql": "with t as (select eligible_month,product_line,sum(eligible_user_cnt) n,sum(granted_7d_cnt) z from dws_reloan_funnel where eligible_month in ('2026-10','2026-11') and is_7d_mature group by all), w as (select *,n/sum(n) over(partition by eligible_month) s,z/n r,sum(z) over(partition by eligible_month)/sum(n) over(partition by eligible_month) overall from t), e as (select product_line,100*(b.s-a.s)*((a.r+b.r)/2-a.overall) mix,50*(b.r-a.r)*(a.s+b.s) rate from w a join w b using(product_line) where a.eligible_month='2026-10' and b.eligible_month='2026-11') select product_line root_product,mix from e order by mix limit 1"
+      }
+    }
+  },
+  {
+    "id": "Q52",
+    "category": "attribution_and_bridge",
+    "question": "2026年10月到11月，只按渠道拆分7日复借率，哪个渠道总拖累最大？给出它的组内效应和合计贡献（pp，结构按基期总体率中心化）。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "转化",
+          "value": -2.1151054366,
+          "unit": "pp",
+          "abs_tol": 0.01
+        },
+        {
+          "label": "总计",
+          "value": -2.1398353263,
+          "unit": "pp",
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        "C2_SocialAds"
+      ],
+      "ground_truth_source": {
+        "sql": "with t as (select eligible_month,channel,sum(eligible_user_cnt) n,sum(granted_7d_cnt) z from dws_reloan_funnel where eligible_month in ('2026-10','2026-11') and is_7d_mature group by all), w as (select *,n/sum(n) over(partition by eligible_month) s,z/n r,sum(z) over(partition by eligible_month)/sum(n) over(partition by eligible_month) overall from t), e as (select channel,100*(b.s-a.s)*((a.r+b.r)/2-a.overall) mix,50*(b.r-a.r)*(a.s+b.s) rate from w a join w b using(channel) where a.eligible_month='2026-10' and b.eligible_month='2026-11') select channel root_channel,rate,mix+rate from e order by 3 limit 1"
+      }
+    }
+  },
+  {
+    "id": "Q53",
+    "category": "attribution_and_bridge",
+    "question": "2026年9月到10月，按产品、渠道、贷款类型、期限切片的订单 FPD7 估损，GMV 和含获客成本净利润为何背离？列两月金额、增减方向及最大负贡献因素。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "9月GMV",
+          "value": 2160491.14,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "10月GMV",
+          "value": 2424995.14,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "9月净利",
+          "value": 154542.2341394,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "10月净利",
+          "value": 63881.531655,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "上升",
+          "增加",
+          "上涨",
+          "增长",
+          "提高",
+          "上行",
+          "恶化",
+          "扩大",
+          "提升",
+          "抬升",
+          "增至",
+          "升至",
+          "走高",
+          "增幅",
+          "攀升",
+          "变差"
+        ],
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        [
+          "终损率",
+          "坏账率",
+          "损失率",
+          "风险成本率",
+          "bad_debt_rate"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with s as (select grant_month m,channel,product_line,loan_type,tenor_months,sum(principal_amt) g,sum(interest_fee_amt-funding_cost_amt) y,avg(fpd7_flag) f,g*least(1,f*if(m='2026-10',1,1))*growth_multiplier*rollback_factor loss from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where grant_month in ('2026-09','2026-10') and is_fpd7_mature group by grant_month,channel,product_line,loan_type,tenor_months,growth_multiplier,rollback_factor), c as (select stat_month m,sum(ad_spend_usd) cost from dim_channel_cost where true group by 1), t as (select m,sum(g) gmv,sum(y)/sum(g) margin,sum(loss)/sum(g) lr,cost,sum(y-loss)-cost profit from s join c using(m) group by m,cost), b as (select a.gmv g0,z.gmv g1,a.profit p0,z.profit p1,(g1-g0)*(a.margin-a.lr) vol,g1*(z.margin-a.margin) yf,-g1*(z.lr-a.lr) debt,a.cost-z.cost acq,a.lr l0,z.lr l1 from t a,t z where a.m='2026-09' and z.m='2026-10') select g0,g1,p0,p1,case when debt=least(vol,yf,debt,acq) then '坏账率' end root_driver from b"
+      },
+      "root_cause_contradictions": [
+        "(?:最大拖累|主要拖累|最大负贡献项?|主因)\\s*(?:是|在于|来自|为|：|:)\\s*(?:获客|规模|放款|息费|资金)"
+      ]
+    }
+  },
+  {
+    "id": "Q54",
+    "category": "attribution_and_bridge",
+    "question": "2026年9月到10月，按产品、渠道、贷款类型、期限切片的订单 FPD7 估损，拆含获客成本的利润桥，列规模、息费与资金、坏账率、获客四项带符号的美元贡献，指出最大拖累。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "规模",
+          "value": 22641.3333615,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "息费资金",
+          "value": 5288.1411437,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "坏账",
+          "value": -95381.8469896,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "获客",
+          "value": -23208.33,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "获客",
+          "acq_cost",
+          "投放"
+        ],
+        [
+          "规模",
+          "放款",
+          "volume"
+        ],
+        [
+          "资金",
+          "funding"
+        ],
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        [
+          "终损率",
+          "坏账率",
+          "损失率",
+          "风险成本率",
+          "bad_debt_rate"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with s as (select grant_month m,channel,product_line,loan_type,tenor_months,sum(principal_amt) g,sum(interest_fee_amt-funding_cost_amt) y,avg(fpd7_flag) f,g*least(1,f*if(m='2026-10',1,1))*growth_multiplier*rollback_factor loss from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where grant_month in ('2026-09','2026-10') and is_fpd7_mature group by grant_month,channel,product_line,loan_type,tenor_months,growth_multiplier,rollback_factor), c as (select stat_month m,sum(ad_spend_usd) cost from dim_channel_cost where true group by 1), t as (select m,sum(g) gmv,sum(y)/sum(g) margin,sum(loss)/sum(g) lr,cost,sum(y-loss)-cost profit from s join c using(m) group by m,cost), b as (select a.gmv g0,z.gmv g1,a.profit p0,z.profit p1,(g1-g0)*(a.margin-a.lr) vol,g1*(z.margin-a.margin) yf,-g1*(z.lr-a.lr) debt,a.cost-z.cost acq,a.lr l0,z.lr l1 from t a,t z where a.m='2026-09' and z.m='2026-10') select vol,yf,debt,acq,case when debt=least(vol,yf,debt,acq) then '坏账率' end root_driver from b"
+      },
+      "root_cause_contradictions": [
+        "(?:最大拖累|主要拖累|最大负贡献项?|主因)\\s*(?:是|在于|来自|为|：|:)\\s*(?:获客|规模|放款|息费|资金)"
+      ]
+    }
+  },
+  {
+    "id": "Q55",
+    "category": "attribution_and_bridge",
+    "question": "2026年9月到10月，按产品、渠道、贷款类型、期限切片的订单 FPD7 估损，如果不扣获客成本，两月净利润和利润变化额分别是多少？指出最大负贡献项。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "9月净利",
+          "value": 184936.3341394,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "10月净利",
+          "value": 117483.961655,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "变化",
+          "value": -67452.3724844,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "不扣",
+          "不含",
+          "未扣",
+          "剔除",
+          "不计",
+          "排除",
+          "未计"
+        ],
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        [
+          "终损率",
+          "坏账率",
+          "损失率",
+          "风险成本率",
+          "bad_debt_rate"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with s as (select grant_month m,channel,product_line,loan_type,tenor_months,sum(principal_amt) g,sum(interest_fee_amt-funding_cost_amt) y,avg(fpd7_flag) f,g*least(1,f*if(m='2026-10',1,1))*growth_multiplier*rollback_factor loss from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where grant_month in ('2026-09','2026-10') and is_fpd7_mature group by grant_month,channel,product_line,loan_type,tenor_months,growth_multiplier,rollback_factor), c as (select stat_month m,0 cost from dim_channel_cost where true group by 1), t as (select m,sum(g) gmv,sum(y)/sum(g) margin,sum(loss)/sum(g) lr,cost,sum(y-loss)-cost profit from s join c using(m) group by m,cost), b as (select a.gmv g0,z.gmv g1,a.profit p0,z.profit p1,(g1-g0)*(a.margin-a.lr) vol,g1*(z.margin-a.margin) yf,-g1*(z.lr-a.lr) debt,a.cost-z.cost acq,a.lr l0,z.lr l1 from t a,t z where a.m='2026-09' and z.m='2026-10') select p0,p1,p1-p0,case when debt=least(vol,yf,debt,acq) then '坏账率' end root_driver from b"
+      },
+      "root_cause_contradictions": [
+        "(?:最大拖累|主要拖累|最大负贡献项?|主因)\\s*(?:是|在于|来自|为|：|:)\\s*(?:获客|规模|放款|息费|资金)"
+      ]
+    }
+  },
+  {
+    "id": "Q56",
+    "category": "attribution_and_bridge",
+    "question": "2026年9月到10月，按产品、渠道、贷款类型、期限切片的订单 FPD7 估损，哪个完整切片预估坏账额增加最多？给出四个维度代码、两月 FPD7 和坏账增量（USD）。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "增加额",
+          "value": 60670.6080949,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "9月FPD7",
+          "value": 0.2068965517,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "10月FPD7",
+          "value": 0.3095975232,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "上升",
+          "增加",
+          "上涨",
+          "增长",
+          "提高",
+          "上行",
+          "恶化",
+          "扩大",
+          "提升",
+          "抬升",
+          "增至",
+          "升至",
+          "走高",
+          "增幅",
+          "攀升",
+          "变差"
+        ],
+        "P2_Core",
+        "C4_Affiliate",
+        [
+          "new",
+          "首贷",
+          "新客"
+        ],
+        [
+          "3期",
+          "3个月",
+          "三期",
+          "3月期",
+          "3个月期",
+          "3M",
+          "三个月",
+          "3 期"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with s as (select grant_month m,channel,product_line,loan_type,tenor_months,sum(principal_amt) g,sum(interest_fee_amt-funding_cost_amt) y,avg(fpd7_flag) f,g*least(1,f*if(m='2026-10',1,1))*growth_multiplier*rollback_factor loss from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where grant_month in ('2026-09','2026-10') and is_fpd7_mature group by grant_month,channel,product_line,loan_type,tenor_months,growth_multiplier,rollback_factor) select product_line root_product,channel root_channel,loan_type root_type,tenor_months||'期' root_tenor,b.loss-a.loss,a.f,b.f from s a join s b using(product_line,channel,loan_type,tenor_months) where a.m='2026-09' and b.m='2026-10' order by 5 desc limit 1"
+      }
+    }
+  },
+  {
+    "id": "Q57",
+    "category": "attribution_and_bridge",
+    "question": "2026年9月到10月，按产品、渠道、贷款类型、期限切片的订单 FPD7 估损，两月整体预估终损率各是多少？风险变化给利润带来多少美元的带符号贡献？",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "9月终损率",
+          "value": 0.1044658512,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "10月终损率",
+          "value": 0.1437986504,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "坏账贡献",
+          "value": -95381.8469896,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "终损率",
+          "坏账率",
+          "损失率",
+          "风险成本率",
+          "bad_debt_rate"
+        ],
+        [
+          "上升",
+          "增加",
+          "上涨",
+          "增长",
+          "提高",
+          "上行",
+          "恶化",
+          "扩大",
+          "提升",
+          "抬升",
+          "增至",
+          "升至",
+          "走高",
+          "增幅",
+          "攀升",
+          "变差"
+        ],
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with s as (select grant_month m,channel,product_line,loan_type,tenor_months,sum(principal_amt) g,sum(interest_fee_amt-funding_cost_amt) y,avg(fpd7_flag) f,g*least(1,f*if(m='2026-10',1,1))*growth_multiplier*rollback_factor loss from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where grant_month in ('2026-09','2026-10') and is_fpd7_mature group by grant_month,channel,product_line,loan_type,tenor_months,growth_multiplier,rollback_factor), c as (select stat_month m,sum(ad_spend_usd) cost from dim_channel_cost where true group by 1), t as (select m,sum(g) gmv,sum(y)/sum(g) margin,sum(loss)/sum(g) lr,cost,sum(y-loss)-cost profit from s join c using(m) group by m,cost), b as (select a.gmv g0,z.gmv g1,a.profit p0,z.profit p1,(g1-g0)*(a.margin-a.lr) vol,g1*(z.margin-a.margin) yf,-g1*(z.lr-a.lr) debt,a.cost-z.cost acq,a.lr l0,z.lr l1 from t a,t z where a.m='2026-09' and z.m='2026-10') select l0,l1,debt from b"
+      }
+    }
+  },
+  {
+    "id": "Q58",
+    "category": "attribution_and_bridge",
+    "question": "2026年9月到10月，按产品、渠道、贷款类型、期限切片的订单 FPD7 估损，仅将10月各切片 FPD7 相对上调10%，10月终损率和含获客成本净利润是多少？判断盈亏。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "10月终损率",
+          "value": 0.1581785154,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "10月利润",
+          "value": 29010.4288205,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "终损率",
+          "坏账率",
+          "损失率",
+          "风险成本率",
+          "bad_debt_rate"
+        ],
+        [
+          "盈利",
+          "正利润",
+          "为正",
+          "仍为正"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with s as (select grant_month m,channel,product_line,loan_type,tenor_months,sum(principal_amt) g,sum(interest_fee_amt-funding_cost_amt) y,avg(fpd7_flag) f,g*least(1,f*if(m='2026-10',1.1,1))*growth_multiplier*rollback_factor loss from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where grant_month in ('2026-09','2026-10') and is_fpd7_mature group by grant_month,channel,product_line,loan_type,tenor_months,growth_multiplier,rollback_factor), c as (select stat_month m,sum(ad_spend_usd) cost from dim_channel_cost where true group by 1), t as (select m,sum(g) gmv,sum(y)/sum(g) margin,sum(loss)/sum(g) lr,cost,sum(y-loss)-cost profit from s join c using(m) group by m,cost), b as (select a.gmv g0,z.gmv g1,a.profit p0,z.profit p1,(g1-g0)*(a.margin-a.lr) vol,g1*(z.margin-a.margin) yf,-g1*(z.lr-a.lr) debt,a.cost-z.cost acq,a.lr l0,z.lr l1 from t a,t z where a.m='2026-09' and z.m='2026-10') select l1,p1,if(p1<0,'亏损','盈利') root_profit from b"
+      },
+      "root_cause_contradictions": [
+        "(?:10月|仍然|仍|转为|出现|导致|陷入)\\s*亏损"
+      ]
+    }
+  },
+  {
+    "id": "Q59",
+    "category": "attribution_and_bridge",
+    "question": "2026年9月到10月，按产品、渠道、贷款类型、期限切片的订单 FPD7 估损，仅将10月各切片 FPD7 相对上调20%，10月终损率和含获客成本净利润是多少？判断盈亏。",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "10月终损率",
+          "value": 0.1725583805,
+          "unit": "ratio",
+          "abs_tol": 5e-05
+        },
+        {
+          "label": "10月利润",
+          "value": -5860.674014,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        [
+          "终损率",
+          "坏账率",
+          "损失率",
+          "风险成本率",
+          "bad_debt_rate"
+        ],
+        [
+          "亏损",
+          "转负",
+          "为负",
+          "亏钱"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with s as (select grant_month m,channel,product_line,loan_type,tenor_months,sum(principal_amt) g,sum(interest_fee_amt-funding_cost_amt) y,avg(fpd7_flag) f,g*least(1,f*if(m='2026-10',1.2,1))*growth_multiplier*rollback_factor loss from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where grant_month in ('2026-09','2026-10') and is_fpd7_mature group by grant_month,channel,product_line,loan_type,tenor_months,growth_multiplier,rollback_factor), c as (select stat_month m,sum(ad_spend_usd) cost from dim_channel_cost where true group by 1), t as (select m,sum(g) gmv,sum(y)/sum(g) margin,sum(loss)/sum(g) lr,cost,sum(y-loss)-cost profit from s join c using(m) group by m,cost), b as (select a.gmv g0,z.gmv g1,a.profit p0,z.profit p1,(g1-g0)*(a.margin-a.lr) vol,g1*(z.margin-a.margin) yf,-g1*(z.lr-a.lr) debt,a.cost-z.cost acq,a.lr l0,z.lr l1 from t a,t z where a.m='2026-09' and z.m='2026-10') select l1,p1,if(p1<0,'亏损','盈利') root_profit from b"
+      },
+      "root_cause_contradictions": [
+        "(?:10月|仍然|仍|转为|出现|导致|陷入)\\s*盈利"
+      ]
+    }
+  },
+  {
+    "id": "Q60",
+    "category": "attribution_and_bridge",
+    "question": "2026年9月到10月，按产品、渠道、贷款类型、期限切片的订单 FPD7 估损，只看 P2_Core，含获客成本的利润桥四项带符号贡献和10月净利润是多少？哪项拖累最大？",
+    "difficulty": "hard",
+    "reference_check": {
+      "expected_numbers": [
+        {
+          "label": "规模",
+          "value": 14669.362845,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "息费资金",
+          "value": -3644.2065995,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "坏账",
+          "value": -59161.6912114,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "获客",
+          "value": -12584.37,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        },
+        {
+          "label": "10月利润",
+          "value": 28199.3852647,
+          "unit": "USD",
+          "rel_tol": 0.0025,
+          "abs_tol": 0.01
+        }
+      ],
+      "required_keywords": [],
+      "expected_warning_codes": [],
+      "forbidden_patterns": [],
+      "root_cause_keywords": [
+        "P2_Core",
+        [
+          "下降",
+          "下滑",
+          "拖累",
+          "降低",
+          "下跌",
+          "回落",
+          "减少",
+          "下行",
+          "负向",
+          "负贡献",
+          "下挫",
+          "降至",
+          "降为",
+          "下探",
+          "下拉",
+          "拉低",
+          "负面",
+          "负效应",
+          "负影响",
+          "承压",
+          "下降了",
+          "压低",
+          "减少了",
+          "侵蚀"
+        ],
+        [
+          "终损率",
+          "坏账率",
+          "损失率",
+          "风险成本率",
+          "bad_debt_rate"
+        ]
+      ],
+      "ground_truth_source": {
+        "sql": "with s as (select grant_month m,channel,product_line,loan_type,tenor_months,sum(principal_amt) g,sum(interest_fee_amt-funding_cost_amt) y,avg(fpd7_flag) f,g*least(1,f*if(m='2026-10',1,1))*growth_multiplier*rollback_factor loss from dwd_loan_orders join cfg_bad_debt_params using(product_line,loan_type,tenor_months) where grant_month in ('2026-09','2026-10') and is_fpd7_mature and product_line='P2_Core' group by grant_month,channel,product_line,loan_type,tenor_months,growth_multiplier,rollback_factor), c as (select stat_month m,sum(ad_spend_usd) cost from dim_channel_cost where true and product_line='P2_Core' group by 1), t as (select m,sum(g) gmv,sum(y)/sum(g) margin,sum(loss)/sum(g) lr,cost,sum(y-loss)-cost profit from s join c using(m) group by m,cost), b as (select a.gmv g0,z.gmv g1,a.profit p0,z.profit p1,(g1-g0)*(a.margin-a.lr) vol,g1*(z.margin-a.margin) yf,-g1*(z.lr-a.lr) debt,a.cost-z.cost acq,a.lr l0,z.lr l1 from t a,t z where a.m='2026-09' and z.m='2026-10') select vol,yf,debt,acq,p1,case when debt=least(vol,yf,debt,acq) then '坏账率' end root_driver from b"
+      },
+      "root_cause_contradictions": [
+        "(?:最大拖累|主要拖累|最大负贡献项?|主因)\\s*(?:是|在于|来自|为|：|:)\\s*(?:获客|规模|放款|息费|资金)"
+      ]
+    }
+  }
+]
