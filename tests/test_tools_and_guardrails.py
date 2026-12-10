@@ -420,7 +420,7 @@ def test_charts():
         assert isinstance(fig, go.Figure) and json.loads(fig.to_json())["data"]
     assert len(funnel.data) == 2 and funnel.data[0].type == "funnel"
     assert funnel.data[0].x[-1] == pytest.approx(4781 / 8607)
-    assert [t.name for t in bars.data] == ["Mix", "Rate"]
+    assert [t.name for t in bars.data] == ["客群结构效应", "组内转化变化"]
     assert len(bars.data[0].x) == 3
     assert waterfall.data[0].type == "waterfall"
     assert waterfall.data[0].measure == (

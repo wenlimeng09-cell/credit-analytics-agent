@@ -20,15 +20,14 @@ metrics:
     table: "dwd_loan_orders"
     sql_formula: "SUM(principal_amt)"
     unit: "USD"
-    loan_type_scope: "all (new + repeat)"
+    loan_type_scope: "全部放款（含首贷与复借）"
     maturity_required: false
     mtd_rule: >
-      For MTD months (e.g. 2026-12, 8 elapsed days), NEVER compare raw MTD GMV directly against
-      a full calendar month (30/31 days) as a business drop. Compare daily_avg_gmv_usd =
-      SUM(principal_amt) / COUNT(DISTINCT grant_date), or full-month projection = daily_avg * calendar_days.
+      月中累计放款额仅覆盖已过日期，如 2026 年 12 月的前 8 天。跨月比较时，日均放款额以放款本金合计除以有放款记录的天数计算。
+      如需估算全月规模，可将日均放款额乘以当月自然日数，并注明为推算值。
     pitfalls:
-      - "Do not conflate MTD partial-month total with full-month total."
-      - "Check meta_pipeline_status for delayed channels (e.g., C5_PartnerAPI delayed since 2026-12-06)."
+      - "比较累计放款额时，两个月应取相同的已过天数。"
+      - "先核对渠道到数情况。合作方导流 C5_PartnerAPI 自 2026-12-06 起回传延迟，缺失日期需待补数。"
 
   new_gmv_usd:
     display_name: "首贷放款金额 (New Loan GMV)"
@@ -48,7 +47,7 @@ metrics:
     unit: "USD"
     maturity_required: false
     pitfalls:
-      - "MUST exclude loan_type = 'new'. Never report total GMV as repeat GMV."
+      - "仅统计复借放款，排除所有首贷订单。"
 
   reloan_7d_rate:
     display_name: "7日复借率 (7-Day Reloan Conversion Rate)"
@@ -63,9 +62,9 @@ metrics:
     maturity_window_days: 7
     required_filter: "is_7d_mature = TRUE"
     pitfalls:
-      - "MUST filter is_7d_mature = TRUE (eligible_date <= AS_OF_DATE - 7 days, i.e., <= 2026-12-01)."
-      - "Rows on 2026-12-02..08 have granted_7d_cnt IS NULL; never fill NULL with 0."
-      - "If SUM(eligible_user_cnt) = 0, return NO_DENOMINATOR (NULL), never 0.0%."
+      - "仅统计可复借日起已满 7 天的客群。本次快照可纳入的最晚可复借日为 2026-12-01。"
+      - "12 月 2 日至 8 日的客群尚在观察期，7 日内实际放款人数应保留为空。"
+      - "可复借人数合计为零时，复借率为空，标记为无有效分母。"
 
   reloan_apply_rate:
     display_name: "复借7日申请率"
@@ -111,9 +110,9 @@ metrics:
     maturity_window_days: 37
     required_filter: "is_fpd7_mature = TRUE"
     pitfalls:
-      - "First due date = grant_date + 30d; FPD7 matures at grant_date + 37d."
-      - "As of 2026-12-08, 2026-10 is 100% mature, while 2026-11 has only 3.3% maturity coverage (< 50% threshold) -> emit INSUFFICIENT_MATURITY."
-      - "Never treat NULL fpd7_flag as 0."
+      - "首期在放款后第 30 天到期，再观察 7 天，即放款满 37 天后才可计入。"
+      - "截至 2026-12-08，10 月放款订单已全部成熟。11 月仅有 3.4% 达到观察期，低于 50% 门槛，整月指标暂缓披露。"
+      - "尚无观测结果的首逾标记应保留为空。"
 
   mob1_d7_rate:
     display_name: "MOB1 D7 逾期率"
@@ -139,8 +138,8 @@ metrics:
     maturity_window_days: 37
     required_filter: "o.is_fpd7_mature = TRUE"
     pitfalls:
-      - "Must join cfg_bad_debt_params on (product_line, loan_type, tenor_months)."
-      - "Computed per granular slice then principal-weighted; never use simple unweighted average across products."
+      - "按产品线、贷款类型和期限匹配坏账预估参数。"
+      - "先计算各细分组的预估终损，再按放款本金加权汇总。"
 
   gross_yield_rate:
     display_name: "名义息费收益率 (Yield 1 / Gross Yield)"
@@ -160,8 +159,8 @@ metrics:
     maturity_column: "is_fpd7_mature"
     maturity_window_days: 37
     pitfalls:
-      - "Explicitly state whether acquisition cost (ad_spend_usd) is included or excluded."
-      - "Requires mature FPD7 to forecast bad debt."
+      - "披露结果时，说明是否已扣除获客投放成本。"
+      - "坏账预估使用满足首期 7 天逾期观察期的订单。"
 
   cpa_usd:
     display_name: "首贷获客成本 (CPA)"

@@ -4,9 +4,21 @@ gatherUsageStats = false
 [server]
 headless = true
 
+[client]
+toolbarMode = "minimal"
+
 [theme]
 base = "light"
-primaryColor = "#3056A0"
+primaryColor = "#1E3A8A"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+font = "Inter, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif"
+borderColor = "#E2E8F0"
+dataframeHeaderBackgroundColor = "#F1F5F9"
+baseRadius = "0.75rem"
+showSidebarBorder = true
+
+[theme.sidebar]
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F3F6FA"
-textColor = "#192539"
+secondaryBackgroundColor = "#F8FAFC"
